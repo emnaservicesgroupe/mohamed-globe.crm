@@ -2,7 +2,6 @@ import { rmSync } from "node:fs";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
-// @ts-expect-error plain JavaScript helper
 import { startPg } from "../scripts/pg.mjs";
 
 /** A separate, empty PostgreSQL for tests only. It never touches the database you work in. */

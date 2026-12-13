@@ -25,3 +25,11 @@ export async function startPg({ dir = ".localdb", port = 5544, database = "globe
   if (fresh) await pg.createDatabase(database);
   return pg;
 }
+/** Creates a second database in the same local server when it is missing. */
+export async function ensureDatabase(name, port = 5544) {
+  const { default: pg } = await import("pg");
+  const c = new pg.Client({ host: "127.0.0.1", port, user: "globebridge", password: "local-only", database: "postgres" });
+  await c.connect();
+  if (!(await c.query("select 1 from pg_database where datname = $1", [name])).rowCount) await c.query(`create database ${name.replace(/[^a-z_]/g, "")}`);
+  await c.end();
+}

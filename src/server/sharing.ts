@@ -181,3 +181,10 @@ export async function handleReview(c: Ctx, id: string) {
   await db.update(s.employerReviews).set({ handledAt: new Date(), handledBy: c.user.id }).where(eq(s.employerReviews.id, id));
   await audit(db, c, { action: "REVIEW_HANDLED", entity: "candidate", entityId: r.r.candidateId });
 }
+
+/** For an employer with an account: the links that were made for their own company, nothing else. */
+export async function employerLinks(c: Ctx) {
+  if (c.user.role !== "EMPLOYER_USER" || !c.user.employerId) return [];
+  const list = await db.select({ l: s.shareLinks, n: sql<number>`(select count(*)::int from share_link_candidates x where x.link_id = ${s.shareLinks.id})` }).from(s.shareLinks).where(and(eq(s.shareLinks.employerId, c.user.employerId), isNull(s.shareLinks.revokedAt), gt(s.shareLinks.expiresAt, new Date()))).orderBy(desc(s.shareLinks.createdAt)).limit(100);
+  return list.map(({ l, n }) => ({ id: l.id, title: l.title, n, expiresAt: l.expiresAt, token: decrypt(l.tokenEnc) }));
+}

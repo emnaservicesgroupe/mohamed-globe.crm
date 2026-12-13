@@ -313,9 +313,10 @@ export async function candidateAccount(c: Ctx, candidateId: string) {
   await candidateInScope(c, candidateId);
   const costs = c.staff && can(c, "finance.costs");
   const all = await getObligations(db, sql`v.candidate_id = ${candidateId} and (v.direction = 'IN' ${costs ? sql`or true` : sql``})`);
-  const visible = c.staff ? all : all.filter((o) => (c.user.agencyId ? o.partyType === "AGENCY" && o.partyId === c.user.agencyId : o.partyType === "CANDIDATE"));
+  // What an employer pays is company finance; ordinary staff only see what the candidate or agency owes.
+  const visible = c.staff ? (can(c, "finance.view") ? all : all.filter((o) => o.partyType !== "EMPLOYER")) : all.filter((o) => (c.user.agencyId ? o.partyType === "AGENCY" && o.partyId === c.user.agencyId : o.partyType === "CANDIDATE"));
   const apps = await db.select().from(s.applications).where(eq(s.applications.candidateId, candidateId)).orderBy(asc(s.applications.createdAt));
-  const missing = apps.filter((a) => !["REJECTED", "CANCELLED"].includes(a.stage)).flatMap((a) => chargesFor(a).filter((x) => (x.direction === "IN" || costs) && !all.some((o) => o.applicationId === a.id && o.partyType === x.partyType && o.category === x.category && o.status === "ACTIVE")).map((x) => ({ applicationId: a.id, ref: a.ref, party: x.key })));
+  const missing = apps.filter((a) => !["REJECTED", "CANCELLED"].includes(a.stage)).flatMap((a) => chargesFor(a).filter((x) => (x.direction === "IN" || costs) && (x.key !== "employer" || can(c, "finance.view")) && !all.some((o) => o.applicationId === a.id && o.partyType === x.partyType && o.category === x.category && o.status === "ACTIVE")).map((x) => ({ applicationId: a.id, ref: a.ref, party: x.key })));
   const pays = await rows<{ id: string; number: string; receipt_no: string | null; direction: string; kind: string; amount: string; part: string; currency: string; paid_on: string; method: string; status: string; party_type: Party; party: string }>(db, sql`
     select p.id, p.number, p.receipt_no, p.direction, p.kind, p.amount, sum(l.amount) as part, p.currency, p.paid_on, p.method, p.status, p.party_type, ${partyNameSql("p")} as party
     from payments p join allocations l on l.payment_id = p.id join obligations o on o.id = l.obligation_id

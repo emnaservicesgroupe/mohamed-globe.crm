@@ -10,6 +10,10 @@ playwright-report/
 .env.local
 .env.*.local
 LOCAL_LOGINS.txt
+PRACTICE_LOGINS.txt
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+.testdb-files/
+data-practice/
+CLAUDE.md

@@ -92,13 +92,17 @@ export async function createCandidate(c: Ctx, raw: unknown, opts: { draft?: "AI"
   return outer ? run(outer) : db.transaction(run);
 }
 export async function updateCandidate(c: Ctx, id: string, raw: unknown, opts: { version?: number; professions?: string[] } = {}): Promise<Candidate> {
-  need(c, "candidates.edit");
   const before = await candidateInScope(c, id);
+  // An agency may correct its own file until we accepted it. Our internal fields never change that way.
+  if (!c.staff) {
+    if (c.user.role !== "AGENCY_USER" || before.status !== "DRAFT") throw forbidden();
+    raw = { ...(raw as object), agencyId: before.agencyId, sourceType: before.sourceType, recruiterId: before.recruiterId, assignedTo: before.assignedTo, notes: before.notes, passportVerified: before.passportVerified, departmentId: before.departmentId };
+  } else need(c, "candidates.edit");
   const i = parse(candidateInput, { ...Object.fromEntries(Object.keys(candidateInput.shape).map((k) => [k, (before as Record<string, unknown>)[k]])), ...(raw as object) });
   await checkLinks(c, i.assignedTo === before.assignedTo ? { ...i, assignedTo: null } : i);
   if (opts.version && opts.version !== before.version) throw new AppError("Someone else changed this file. Reload the page and try again", 409);
   const dup = (await findDuplicates(c, { passportNo: i.passportNo }, id)).find((d) => d.strong);
-  if (dup) throw new AppError("This passport number already belongs to another candidate", 409);
+  if (dup) throw new AppError(c.staff || dup.visible ? "This passport number already belongs to another candidate" : "This person is already registered. The manager was informed", 409);
   const d = diff(before as unknown as Record<string, unknown>, i as unknown as Record<string, unknown>);
   return db.transaction(async (tx) => {
     if (opts.professions) {

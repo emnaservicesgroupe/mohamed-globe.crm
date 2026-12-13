@@ -1,0 +1,95 @@
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { eq } from "drizzle-orm";
+import PDFDocument from "pdfkit";
+import { db, s } from "@/db";
+import type { T } from "@/i18n/core";
+import * as L from "@/lib/labels";
+import { add, fmt } from "@/lib/money";
+import { company, type Ctx } from "./core";
+import { readStored } from "./files";
+import { invoiceDetail, paymentDetail } from "./finance";
+import type { Table } from "./lists";
+
+const root = /* turbopackIgnore: true */ process.cwd(), NAVY = "#0A2342", GOLD = "#BF9646", MUTE = "#5A6B80", LINE = "#DCE5EF";
+type Doc = PDFKit.PDFDocument;
+const AR = /[؀-ۿݐ-ݿࢠ-ࣿ]/;
+/** Arabic is shaped by the font; PDF places words left to right, so their order is turned for a right-to-left phrase. */
+const rtl = (v: string) => (AR.test(v) ? v.split(" ").reverse().join(" ") : v);
+async function logo() { const [x] = await db.select().from(s.settings).where(eq(s.settings.key, "logo")); const id = (x?.value as { docId?: string } | null)?.docId; if (id) { const [d] = await db.select().from(s.documents).where(eq(s.documents.id, id)); if (d) return readStored(d).catch(() => null); } const f = path.join(root, "public/brand/gb-logo.png"); return existsSync(f) ? f : null; }
+async function page(title: string, opts: { landscape?: boolean } = {}) {
+  const doc = new PDFDocument({ size: "A4", margin: 40, layout: opts.landscape ? "landscape" : "portrait", bufferPages: true, info: { Title: title, Author: "Globe Bridge Solutions SHPK" } });
+  doc.registerFont("r", path.join(root, "assets/fonts/DejaVuSans.ttf")); doc.registerFont("b", path.join(root, "assets/fonts/DejaVuSans-Bold.ttf"));
+  const parts: Buffer[] = []; doc.on("data", (b: Buffer) => parts.push(b));
+  const done = new Promise<Buffer>((ok) => doc.on("end", () => ok(Buffer.concat(parts))));
+  const img = await logo(); let x = 40;
+  if (img) { try { doc.image(img, 40, 34, { fit: [54, 54] }); x = 104; } catch { /* an unreadable logo never blocks a document */ } }
+  return { doc, done, x };
+}
+function finish(doc: Doc, foot: string) {
+  const r = doc.bufferedPageRange();
+  for (let i = 0; i < r.count; i++) { doc.switchToPage(i); const y = doc.page.height - 34; doc.page.margins.bottom = 0; doc.font("r").fontSize(7).fillColor(MUTE).text(foot, 40, y, { width: doc.page.width - 140, lineBreak: false }).text(`${i + 1} / ${r.count}`, doc.page.width - 90, y, { width: 50, align: "right", lineBreak: false }); }
+  doc.end();
+}
+const label = (doc: Doc, k: string, v: string, x: number, y: number, w: number) => { doc.font("r").fontSize(7.5).fillColor(MUTE).text(k, x, y, { width: w }); doc.font("b").fontSize(9.5).fillColor(NAVY).text(rtl(v || "—"), x, doc.y + 1, { width: w }); return doc.y; };
+function grid(doc: Doc, cols: { h: string; w: number; num?: boolean }[], rows: (string | null)[][], y0: number, size = 8.5) {
+  const x0 = 40; let y = y0;
+  const head = () => { doc.rect(x0, y, cols.reduce((t, c) => t + c.w, 0), 20).fill(NAVY); let x = x0; for (const c of cols) { doc.font("b").fontSize(size - 0.5).fillColor("white").text(c.h, x + 5, y + 6, { width: c.w - 10, align: c.num ? "right" : "left", height: 11, ellipsis: true, lineBreak: false }); x += c.w; } y += 20; };
+  head();
+  for (const r of rows) {
+    doc.font("r").fontSize(size);
+    const h = Math.max(...r.map((v, i) => doc.heightOfString(rtl(String(v ?? "")), { width: cols[i].w - 10 }))) + 10;
+    if (y + h > doc.page.height - 60) { doc.addPage(); y = 40; head(); }
+    let x = x0;
+    r.forEach((v, i) => { doc.font("r").fontSize(size).fillColor("#14253A").text(rtl(String(v ?? "")), x + 5, y + 5, { width: cols[i].w - 10, align: cols[i].num ? "right" : "left" }); x += cols[i].w; });
+    y += h; doc.moveTo(x0, y).lineTo(x0 + cols.reduce((t, c) => t + c.w, 0), y).lineWidth(0.5).strokeColor(LINE).stroke();
+  }
+  return y;
+}
+export async function invoicePdf(c: Ctx, id: string, t: T) {
+  const d = await invoiceDetail(c, id), i = d.invoice, sn = d.snapshot, cn = i.type === "CREDIT_NOTE", title = t(cn ? "Credit note" : "Invoice");
+  const { doc, done, x } = await page(`${title} ${i.number ?? ""}`), W = doc.page.width - 80;
+  doc.font("b").fontSize(13).fillColor(NAVY).text(sn.company.name, x, 38, { width: 290 });
+  doc.font("r").fontSize(8).fillColor(MUTE).text([sn.company.address, [sn.company.phone, sn.company.email].filter(Boolean).join(" · "), sn.company.website, sn.company.taxId && `${t("Tax number")}: ${sn.company.taxId}`].filter(Boolean).join("\n"), x, doc.y + 2, { width: 290 });
+  doc.font("b").fontSize(20).fillColor(GOLD).text(title, 350, 36, { width: W - 310, align: "right" });
+  doc.font("b").fontSize(11).fillColor(NAVY).text(i.number ?? t("Draft"), 350, doc.y + 2, { width: W - 310, align: "right" });
+  doc.moveTo(40, 112).lineTo(40 + W, 112).lineWidth(1.5).strokeColor(GOLD).stroke();
+  const y1 = label(doc, t("Customer"), [sn.party.name, sn.party.ref, sn.party.address, sn.party.phone, sn.party.email].filter(Boolean).join("\n"), 40, 124, 270);
+  label(doc, t("Date"), i.issueDate ?? "—", 350, 124, 90); label(doc, t("Due date"), i.dueDate ?? "—", 455, 124, 100); const y2 = label(doc, t("Currency"), i.currency, 350, 156, 90);
+  let y = grid(doc, [{ h: t("Description"), w: W - 250 }, { h: t("Candidate"), w: 140 }, { h: t("Amount"), w: 110, num: true }], d.lines.map((l) => [l.description, [l.candidate, l.candidateRef].filter(Boolean).join("\n"), fmt(l.amount, i.currency)]), Math.max(y1, y2) + 18) + 12;
+  const row = (k: string, v: string, strong = false) => { doc.font(strong ? "b" : "r").fontSize(strong ? 11 : 9).fillColor(NAVY).text(k, 300, y, { width: 130 }).text(v, 430, y, { width: W - 390, align: "right" }); y += strong ? 20 : 15; };
+  row(t("Total"), fmt(d.total, i.currency), true);
+  if (!cn) { if (Number(d.credited)) row(t("Credit notes"), `- ${fmt(d.credited, i.currency)}`); row(t("Received"), fmt(d.received, i.currency)); row(t("Balance"), fmt(d.balance, i.currency), true); }
+  if (sn.tax) { doc.font("r").fontSize(8).fillColor(MUTE).text(t("{tax} {rate}% is included in the total", { tax: sn.tax.label, rate: sn.tax.rate }), 40, y, { width: 260 }); }
+  if (i.notes) { doc.font("r").fontSize(9).fillColor("#14253A").text(rtl(i.notes), 40, y + 16, { width: W }); }
+  if (i.status === "CANCELLED" || i.status === "DRAFT") { doc.save().rotate(-30, { origin: [300, 420] }).font("b").fontSize(60).fillColor(i.status === "DRAFT" ? MUTE : "#B42318").opacity(0.18).text(t(L.INV_STATUS[i.status]).toUpperCase(), 90, 390, { width: 430, align: "center" }).restore(); doc.opacity(1); }
+  finish(doc, `${sn.company.name} · ${i.number ?? t("Draft")}`);
+  return { data: await done, name: `${i.number ?? "draft"}.pdf` };
+}
+export async function receiptPdf(c: Ctx, id: string, t: T) {
+  const d = await paymentDetail(c, id), p = d.payment, co = await company(), refund = p.kind === "REFUND", title = t(refund ? "Refund voucher" : p.direction === "IN" ? "Receipt" : "Payment voucher");
+  const { doc, done, x } = await page(`${title} ${p.receiptNo ?? p.number}`), W = doc.page.width - 80;
+  doc.font("b").fontSize(13).fillColor(NAVY).text(co.name, x, 38, { width: 290 }); doc.font("r").fontSize(8).fillColor(MUTE).text([co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean).join("\n"), x, doc.y + 2, { width: 290 });
+  doc.font("b").fontSize(18).fillColor(GOLD).text(title, 350, 36, { width: W - 310, align: "right" }); doc.font("b").fontSize(11).fillColor(NAVY).text(p.receiptNo ?? p.number, 350, doc.y + 2, { width: W - 310, align: "right" });
+  doc.moveTo(40, 112).lineTo(40 + W, 112).lineWidth(1.5).strokeColor(GOLD).stroke();
+  label(doc, t(p.direction === "IN" ? "Received from" : "Paid to"), d.party, 40, 126, 250); label(doc, t("Amount"), fmt(p.amount, p.currency), 320, 126, 220);
+  label(doc, t("Date"), p.paidOn, 40, 166, 120); label(doc, t("Method"), t(L.METHOD[p.method]), 170, 166, 130); label(doc, t("Bank reference"), p.bankRef ?? "—", 320, 166, 220);
+  let y = 214;
+  // A cost document never shows other people's balances, and an unconfirmed payment is never called a receipt.
+  if (d.parts.length) y = grid(doc, [{ h: t("For"), w: W - 250 }, { h: t("Candidate"), w: 140 }, { h: t("Amount"), w: 110, num: true }], d.parts.map((l) => [l.description, [l.candidate, l.candidateRef].filter(Boolean).join("\n"), fmt(l.amount, p.currency)]), y) + 10;
+  if (Number(d.unallocated)) { doc.font("r").fontSize(9).fillColor(NAVY).text(`${t("Kept as credit")}: ${fmt(d.unallocated, p.currency)}`, 40, y); y = doc.y + 6; }
+  if (p.direction === "IN" && d.parts.length) { doc.font("b").fontSize(10).fillColor(NAVY).text(`${t("Remaining balance")}: ${fmt(add(...d.parts.map((l) => l.balance)), p.currency)}`, 40, y); y = doc.y + 6; }
+  if (p.status !== "CONFIRMED") { doc.font("b").fontSize(11).fillColor("#B42318").text(t(L.MONEY_STATUS[p.status]), 40, y + 4); y = doc.y; }
+  doc.font("r").fontSize(8).fillColor(MUTE).text(`${t("Collected by")}: ${d.collectedBy}     ${t("Confirmed by")}: ${d.confirmedBy}`, 40, y + 14);
+  doc.moveTo(40, y + 78).lineTo(200, y + 78).moveTo(350, y + 78).lineTo(510, y + 78).lineWidth(0.7).strokeColor(MUTE).stroke(); doc.text(t("Company signature"), 40, y + 82, { width: 160 }); doc.text(t("Customer signature"), 350, y + 82, { width: 160 });
+  finish(doc, `${co.name} · ${p.number}`);
+  return { data: await done, name: `${p.receiptNo ?? p.number}.pdf` };
+}
+export async function tablePdf(tb: Table, t: T) {
+  const { doc, done, x } = await page(tb.title, { landscape: true }), co = await company(), W = doc.page.width - 80;
+  doc.font("b").fontSize(15).fillColor(NAVY).text(tb.title, x, 40, { width: 500 }); doc.font("r").fontSize(9).fillColor(MUTE).text(`${co.name}${tb.sub ? ` · ${tb.sub}` : ""}`, x, doc.y + 2);
+  const size = tb.cols.length > 11 ? 6 : tb.cols.length > 8 ? 7 : 8, weight = tb.cols.map((c, i) => Math.min(Math.max(c.h.length, ...tb.rows.slice(0, 200).map((r) => String(r[i] ?? "").length), 5), 32)), sum = weight.reduce((a, b) => a + b, 0);
+  if (tb.rows.length) grid(doc, tb.cols.map((c, i) => ({ h: c.h, w: (W * weight[i]) / sum, num: c.num })), tb.rows.map((r) => r.map((v) => (v === null ? "" : String(v)))), 102, size); else doc.fontSize(10).text(t("There is nothing to show for this choice"), 40, 110);
+  finish(doc, `${co.name} · ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
+  return done;
+}

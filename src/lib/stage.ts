@@ -1,0 +1,4 @@
+import type { Tone } from "./labels";
+export const MAIN_STAGES = ["NEW", "DOCS_REQUIRED", "DOCS_RECEIVED", "INTERNAL_REVIEW", "READY", "SUBMITTED", "EMPLOYER_REVIEW", "SHORTLISTED", "EMPLOYER_APPROVED", "INTERVIEW", "INTERVIEW_PASSED", "OFFER", "CONTRACT_PREPARED", "CONTRACT_SIGNED", "WORK_PERMIT", "EMBASSY", "VISA_APPLICATION", "VISA_APPROVED", "TRAVEL", "ARRIVED", "COMPLETED"];
+/** Green = good news, blue = moving, amber = waiting for us, red = stopped, grey = not started. */
+export const stageTone = (c: string): Tone => (["EMPLOYER_APPROVED", "INTERVIEW_PASSED", "VISA_APPROVED", "ARRIVED", "COMPLETED", "CONTRACT_SIGNED", "OFFER"].includes(c) ? "green" : ["REJECTED", "CANCELLED"].includes(c) ? "red" : ["DOCS_REQUIRED", "MISSING_INFO", "ON_HOLD"].includes(c) ? "amber" : c === "NEW" ? "grey" : "blue");

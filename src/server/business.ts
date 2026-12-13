@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, s, type Tx } from "@/db";
 import type { Currency } from "@/lib/money";
-import { AppError, audit, can, diff, need, nextNumber, notFound, notify, one, type Ctx } from "./core";
+import { AppError, audit, can, diff, forbidden, need, nextNumber, notFound, notify, one, usersWith, type Ctx } from "./core";
 import { setPrice, type Party, type PriceInput } from "./finance";
 import { applicationInScope, candidateInScope, candidateScope } from "./scope";
 import { fullName, parse, type Candidate } from "./people";
@@ -105,6 +105,18 @@ export async function saveJob(c: Ctx, raw: unknown, id?: string): Promise<Job> {
     const [r] = id ? await tx.update(s.jobs).set(i).where(eq(s.jobs.id, id)).returning() : await tx.insert(s.jobs).values({ ...i, ref: await nextNumber(tx, "JOB"), createdBy: c.user.id }).returning();
     if (!r) throw notFound();
     await audit(tx, c, { action: id ? "JOB_CHANGED" : "JOB_ADDED", entity: "job", entityId: r.id, summary: `${r.ref} ${r.title}`, after: r });
+    return r;
+  });
+}
+/** An employer with an account asks for workers. We check the request before it becomes an open job. */
+export async function requestJob(c: Ctx, raw: object) {
+  if (c.user.role !== "EMPLOYER_USER" || !c.user.employerId) throw forbidden();
+  const i = parse(jobInput, { ...raw, employerId: c.user.employerId, status: "REQUESTED", assignedTo: null });
+  if (i.salary && !i.salaryCurrency) throw new AppError("Choose the currency of the salary");
+  return db.transaction(async (tx) => {
+    const [r] = await tx.insert(s.jobs).values({ ...i, ref: await nextNumber(tx, "JOB"), createdBy: c.user.id }).returning();
+    await audit(tx, c, { action: "JOB_REQUESTED", entity: "job", entityId: r.id, summary: `${r.ref} ${r.title}`, after: r });
+    await notify(tx, await usersWith(tx, "jobs.edit"), "An employer asks for workers: {title}", `/jobs/${r.id}`, { title: r.title });
     return r;
   });
 }

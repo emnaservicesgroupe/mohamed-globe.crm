@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@theme {
+  --color-navy: #0a2342; --color-navy2: #12345c; --color-gold: #bf9646; --color-golddark: #8a6a2b; --color-sky: #eaf3fc; --color-line: #dce5ef; --color-ink: #14253a; --color-mute: #5a6b80;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+}
+@layer base {
+  html { color: var(--color-ink); background: #f5f8fc; font-size: 14px; }
+  body { min-height: 100vh; }
+  button, [role="button"], summary, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  h1 { font-size: 1.4rem; font-weight: 700; color: var(--color-navy); }
+  h2 { font-size: 1.05rem; font-weight: 650; color: var(--color-navy); }
+  h3 { font-weight: 600; color: var(--color-navy); }
+}
+@layer components {
+  .card { @apply rounded-lg border border-line bg-white p-4; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 font-medium text-navy hover:bg-sky disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-main { @apply border-navy bg-navy text-white hover:bg-navy2; }
+  .btn-gold { @apply border-gold bg-gold text-navy hover:bg-[#d0a857]; }
+  .btn-red { @apply border-red-700 bg-white text-red-700 hover:bg-red-50; }
+  .btn-sm { @apply min-h-7 px-2 py-0.5 text-xs; }
+  .input { @apply block min-h-9 w-full rounded-md border border-[#b9c7d7] bg-white px-2.5 py-1.5 text-ink placeholder:text-[#7c8a9b]; }
+  .label { @apply mb-1 block text-xs font-medium text-mute; }
+  .hint { @apply mt-1 text-xs text-mute; }
+  .tbl { @apply w-full border-collapse text-start; }
+  .tbl th { @apply border-b border-line bg-[#f7fafd] px-3 py-2 text-start text-xs font-semibold whitespace-nowrap text-mute; }
+  .tbl td { @apply border-b border-line px-3 py-2 align-middle; }
+  .tbl tbody tr:hover { @apply bg-[#f8fbff]; }
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+  .link { @apply font-medium text-navy underline decoration-line underline-offset-2 hover:decoration-gold; }
+  .grid-form { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
+  .scroll-x { @apply overflow-x-auto; }
+}
+@media print {
+  html { background: white; font-size: 11px; }
+  .no-print, nav, aside, header.bar { display: none !important; }
+  main { padding: 0 !important; margin: 0 !important; }
+  .card { border: 0; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

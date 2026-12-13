@@ -42,7 +42,7 @@ describe("the owner's full scenario", () => {
     const acc = await F.candidateAccount(boss, kid), by = (t: string) => acc.obligations.find((o) => o.partyType === t);
     expect(n(by("CANDIDATE")!.amount)).toBe(2000);
     expect(n(by("SUPPLIER")!.amount)).toBe(1000); expect(n(by("SUPPLIER")!.advanceDue)).toBe(300);
-    expect(by("EMPLOYER")!.payStatus ?? (by("EMPLOYER") as unknown as { pay_status: string }).pay_status).toBe("FREE");
+    expect(by("EMPLOYER")!.pay_status).toBe("FREE");
     expect(by("AGENCY")).toBeUndefined(); // the candidate pays, so the agency is not charged for the same service
     expect(acc.missing).toEqual([]);
   });

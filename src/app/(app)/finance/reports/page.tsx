@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { load, staffPage } from "@/app/staff";
+import { can } from "@/server/core";
+import { dataset, mayReport, options, rangeFrom, REPORTS } from "@/server/lists";
+import { reconcile } from "@/server/reports";
+import { Filter, Print } from "@/ui/client";
+import { Card, Empty, Head, Note, query, str, type SP } from "@/ui/kit";
+import { cmp } from "@/lib/money";
+export const metadata = { title: "Reports" };
+export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
+  const { c, t, l } = await staffPage("finance.view", "reports.view"), sp = await searchParams, p = Object.fromEntries(Object.entries(sp).map(([k, v]) => [k, str(v)])), names = Object.keys(REPORTS).filter((n) => mayReport(c, n)), name = names.includes(p.name ?? "") ? p.name! : names[0]; if (!name) notFound();
+  const [d, o, books] = await Promise.all([load(dataset(c, name, p, t, l)), options(t, l), can(c, "finance.view") && can(c, "finance.costs") ? reconcile() : null]), r = rangeFrom(p), exp = `/api/export/${name}${query(sp, { name: undefined })}`, deep = ["cash", "profit-loss", "outstanding-in", "outstanding-out"].includes(name) || name.startsWith("by-");
+  const off = books?.filter((b) => cmp(b.receivable_ledger, b.receivable_open) || cmp(b.payable_ledger, b.payable_open) || cmp(b.cash_ledger, b.cash_payments));
+  return <><Head title={d.title} sub={d.sub}>{can(c, "data.export") && <><a className="btn" href={`${exp}&format=xlsx`}>Excel</a><a className="btn" href={`${exp}&format=csv`}>CSV</a><a className="btn" href={`${exp}&format=pdf`}>PDF</a></>}<Print /></Head>
+    <div className="grid gap-4 lg:grid-cols-[14rem_1fr]"><nav aria-label={t("Reports")} className="no-print flex gap-1 overflow-x-auto lg:flex-col">{names.map((n) => <Link key={n} href={query(sp, { name: n })} aria-current={n === name ? "page" : undefined} className={`rounded px-3 py-1.5 whitespace-nowrap ${n === name ? "bg-navy text-white" : "hover:bg-sky"}`}>{t(REPORTS[n])}</Link>)}</nav>
+      <div className="min-w-0 space-y-3"><div className="no-print card space-y-2 py-3"><div className="flex flex-wrap gap-1">{[["day", "Today"], ["week", "This week"], ["month", "This month"], ["year", "This year"]].map(([k, n]) => <Link key={k} className={`btn btn-sm ${(p.period ?? "month") === k && !p.from ? "bg-sky" : ""}`} href={query(sp, { period: k, from: undefined, to: undefined })}>{t(n)}</Link>)}</div>
+        <div className="flex flex-wrap items-end gap-2"><form className="flex flex-wrap items-end gap-2">{Object.entries(p).filter(([k, v]) => v && !["from", "to", "period"].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}<div><label className="label" htmlFor="from">{t("From")}</label><input id="from" type="date" name="from" defaultValue={r.from} className="input" /></div><div><label className="label" htmlFor="to">{t("To")}</label><input id="to" type="date" name="to" defaultValue={r.to} className="input" /></div><button className="btn">{t("Show")}</button></form><Filter name="currency" label={t("Currency")} value={p.currency} options={o.currencies} />{deep && <><Filter name="destination" label={t("Destination")} value={p.destination} options={o.destinations} /><Filter name="employerId" label={t("Employer")} value={p.employerId} options={o.employers} /><Filter name="agencyId" label={t("Agency")} value={p.agencyId} options={o.agencies} /><Filter name="recruiterId" label={t("Recruitment company")} value={p.recruiterId} options={o.recruiters} /><Filter name="staffId" label={t("Responsible")} value={p.staffId} options={o.staff} /></>}</div></div>
+        {off && off.length > 0 && <Note tone="red">{t("The books do not balance in")}: {off.map((x) => x.currency).join(", ")}. {t("Please tell the technical support.")}</Note>}
+        {d.rows.length ? <Card className="p-0"><div className="scroll-x"><table className="tbl"><thead><tr>{d.cols.map((x) => <th key={x.h} className={x.num ? "!text-end" : ""}>{x.h}</th>)}</tr></thead><tbody>{d.rows.slice(0, 1000).map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k} className={d.cols[k].num ? "num text-end" : ""}>{v ?? "—"}</td>)}</tr>)}</tbody></table></div></Card> : <Empty>{t("There is nothing to show for this choice")}</Empty>}
+        {books && <p className="hint">{t(off?.length ? "The ledger check found a difference." : "Ledger check: every entry balances and the cash equals the payments.")}</p>}</div></div></>;
+}

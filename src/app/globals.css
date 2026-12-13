@@ -29,7 +29,11 @@
   .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
   .link { @apply font-medium text-navy underline decoration-line underline-offset-2 hover:decoration-gold; }
   .grid-form { @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3; }
-  .scroll-x { @apply overflow-x-auto; }
+  .scroll-x { @apply relative overflow-x-auto; }
+  .card:has(> .tbl) { @apply relative overflow-x-auto; }
+  .grid > * { min-width: 0; }
+  [dir="rtl"] div.num { text-align: right; }
+  [dir="rtl"] td.num.text-end { text-align: left; }
 }
 @media print {
   html { background: white; font-size: 11px; }

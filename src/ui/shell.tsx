@@ -16,7 +16,7 @@ export function Shell({ groups, user, unread, search, ai, children }: { groups: 
   const all = groups.flatMap((g) => g.items.map((i) => i.href)), now = all.filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
   const side = (
     <nav aria-label={t("Main menu")} className="flex h-full flex-col overflow-y-auto bg-navy p-3 text-white">
-      <div className="mb-3 flex items-center gap-2.5 px-1"><Image src="/brand/gb-logo.png" alt="" width={38} height={38} className="rounded bg-white p-0.5" /><div className="leading-tight"><div className="font-semibold">Globe Bridge</div><div className="text-xs text-[#d9b877]">Solutions SHPK</div></div><button type="button" className="ms-auto p-2 lg:hidden" onClick={() => setOpen(false)} aria-label={t("Close")}><X size={18} /></button></div>
+      <div className="mb-3 flex items-center gap-2.5 px-1"><span className="inline-flex rounded-md bg-white px-2 py-1.5"><Image src="/brand/gb-logo.png" alt="Globe Bridge Solutions" width={176} height={30} priority /></span><button type="button" className="ms-auto p-2 lg:hidden" onClick={() => setOpen(false)} aria-label={t("Close")}><X size={18} /></button></div>
       {groups.map((g) => <div key={g.title} className="mb-2"><div className="px-2 py-1 text-xs text-[#a9bdd4]">{g.title}</div>{g.items.map((i) => { const I = ICON[i.icon] ?? Gauge, on = i.href === now; return <Link key={i.href} href={i.href} onClick={() => setOpen(false)} aria-current={on ? "page" : undefined} className={`flex items-center gap-2.5 rounded-md border-s-2 px-2 py-1.5 ${on ? "border-gold bg-navy2 font-medium" : "border-transparent text-[#dbe6f2] hover:bg-navy2"}`}><I size={16} aria-hidden />{i.label}</Link>; })}</div>)}
     </nav>
   );

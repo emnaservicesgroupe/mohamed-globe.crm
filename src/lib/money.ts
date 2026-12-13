@@ -45,3 +45,5 @@ export function fmt(amount: string | null | undefined, currency: string): string
   const whole = (a / 1000n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${n < 0n ? "-" : ""}${currency} ${whole}.${String(a % 1000n).padStart(3, "0").slice(0, dec)}`;
 }
+/** 1200.500 is shown as 1200.5 in a form field. */
+export const trim = (v: string) => v.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");

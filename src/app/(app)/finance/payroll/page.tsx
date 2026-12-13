@@ -4,7 +4,8 @@ import { can, today } from "@/server/core";
 import { options, payrollOf } from "@/server/lists";
 import { Act, ActionForm, F, Pop, Save } from "@/ui/client";
 import { Badge, Card, Empty, Head, Money, Note, Pay, str, type SP } from "@/ui/kit";
-import { PaymentForm, PayOut, trim } from "@/ui/money";
+import { PaymentForm, PayOut } from "@/ui/money";
+import { trim } from "@/lib/money";
 export const metadata = { title: "Payroll" };
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   const { c, t, l } = await staffPage("payroll.manage"), q = str((await searchParams).month), month = /^\d{4}-(0[1-9]|1[0-2])$/.test(q ?? "") ? q! : today().slice(0, 7), [x, o] = await Promise.all([payrollOf(c, month), options(t, l)]), draft = x.run?.status === "DRAFT", confirm = can(c, "finance.confirm");

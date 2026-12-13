@@ -37,3 +37,5 @@ export const TONE: Record<string, Tone> = {
   ACTIVE: "green", PROSPECT: "blue", ARCHIVED: "grey", DRAFT: "amber", ISSUED: "green", DISCARDED: "grey", OPEN: "green", REQUESTED: "amber", ON_HOLD: "amber", FILLED: "blue", CLOSED: "grey", EXPIRED: "grey", REVOKED: "red", SCHEDULED: "blue", PASSED: "green", FAILED: "red", PREPARING: "amber", SUBMITTED: "blue", DONE: "green",
   SENT: "green", QUEUED: "amber", LOGGED: "grey", SKIPPED: "grey", BOUNCED: "red", SENDING: "blue", HIGH: "red", NORMAL: "grey", LOW: "grey", DISABLED: "grey", COMPLETED: "green", MISSING_INFO: "red",
 };
+/** Shown instead of a passport number to staff who may not open private documents. Sent back unchanged, it keeps the stored number. */
+export const HIDDEN = "••••••";

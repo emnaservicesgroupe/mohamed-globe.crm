@@ -1,4 +1,5 @@
 "use client";
+import { trim } from "@/lib/money";
 import { useState } from "react";
 import { adjustAction, agreementAction, creditNoteAction, expenseAction, incomeAction, payObligationAction, paymentAction, priceAction, refundAction } from "@/app/actions";
 import { METHOD, PARTY } from "@/lib/labels";
@@ -36,7 +37,6 @@ export function PaymentForm({ direction = "IN", party, partyId, parties, account
 export function PayOut({ id, accounts, currency, balance, day, confirm }: { id: string; accounts: Acc[]; currency: string; balance: string; day: string; confirm: boolean }) { return <ActionForm action={payObligationAction} className="grid gap-3 sm:grid-cols-2"><input type="hidden" name="id" value={id} /><Way {...{ accounts, currency, amount: trim(balance), day, confirm }} /><div className="col-span-full"><Save /></div></ActionForm>; }
 export function RefundForm({ obligationId, currency, max, accounts, day }: { obligationId: string; currency: string; max: string; accounts: Acc[]; day: string }) { const t = useT(); return <ActionForm action={refundAction} className="grid gap-3 sm:grid-cols-2" ask={t("This records real money going back. Continue?")}><input type="hidden" name="obligationId" value={obligationId} /><Way {...{ accounts, currency, amount: trim(max), day }} /><F name="reason" label={t("Reason")} required wide /><div className="col-span-full"><Save>{t("Record the refund")}</Save></div></ActionForm>; }
 export function AdjustForm({ id, currency, amount }: { id: string; currency: string; amount: string }) { const t = useT(); return <ActionForm action={adjustAction} className="space-y-3"><input type="hidden" name="id" value={id} /><input type="hidden" name="currency" value={currency} /><F name="amount" inputMode="decimal" label={`${t("New total amount")} (${currency})`} value={trim(amount)} required /><F name="reason" label={t("Reason")} required hint={t("The first amount stays in the history")} /><Save /></ActionForm>; }
-export const trim = (v: string) => v.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 export function PriceForm({ partyType, partyId, services, stages, currencies, day, types, agreement }: { partyType?: string; partyId?: string; services: Opt[]; stages: Opt[]; currencies: Opt[]; day: string; types?: Opt[]; agreement?: boolean }) {
   const t = useT(), [mode, setMode] = useState("PAID");
   return (

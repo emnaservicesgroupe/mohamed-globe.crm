@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db, s, type Q, type Tx } from "@/db";
+import { HIDDEN } from "@/lib/labels";
 import { AppError, audit, can, diff, forbidden, need, nextNumber, notFound, notify, one, randomToken, today, usersWith, type Ctx } from "./core";
 import { cancelObligation, chargeApplication, getObligations, recogniseForStage, type MoneyPlan } from "./finance";
 import { applicationInScope, candidateInScope, candidateScope } from "./scope";
@@ -98,6 +99,9 @@ export async function updateCandidate(c: Ctx, id: string, raw: unknown, opts: { 
     if (c.user.role !== "AGENCY_USER" || before.status !== "DRAFT") throw forbidden();
     raw = { ...(raw as object), agencyId: before.agencyId, sourceType: before.sourceType, recruiterId: before.recruiterId, assignedTo: before.assignedTo, notes: before.notes, passportVerified: before.passportVerified, departmentId: before.departmentId };
   } else need(c, "candidates.edit");
+  const no = (raw as { passportNo?: unknown }).passportNo;
+  if (no === HIDDEN) raw = { ...(raw as object), passportNo: before.passportNo };
+  else if (typeof no === "string" && no.includes(HIDDEN[0])) throw new AppError("Type the complete passport number");
   const i = parse(candidateInput, { ...Object.fromEntries(Object.keys(candidateInput.shape).map((k) => [k, (before as Record<string, unknown>)[k]])), ...(raw as object) });
   await checkLinks(c, i.assignedTo === before.assignedTo ? { ...i, assignedTo: null } : i);
   if (opts.version && opts.version !== before.version) throw new AppError("Someone else changed this file. Reload the page and try again", 409);

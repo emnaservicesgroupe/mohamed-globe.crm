@@ -6,5 +6,5 @@ const { tokenContext } = await import("@/server/tools");
 const { mcpServer } = await import("./server");
 
 const who = await tokenContext(process.env.GB_TOKEN ?? "");
-if (!who) { console.error("GB_TOKEN is missing, expired or revoked. Create an access key in the CRM: Settings > AI and MCP."); process.exit(1); }
+if (!who) { console.error("GB_TOKEN is missing, expired or revoked. Create an access key in the CRM: My account (click your name) > Access keys."); process.exit(1); }
 await mcpServer(who.ctx, who.allowed).connect(new StdioServerTransport());

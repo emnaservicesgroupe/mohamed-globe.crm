@@ -4,7 +4,7 @@ import { dictFor } from "@/i18n/core";
 import { getLocale } from "@/i18n/server";
 import { I18n } from "@/ui/client";
 
-export const metadata: Metadata = { title: { default: "Globe Bridge CRM", template: "%s · Globe Bridge CRM" }, robots: { index: false, follow: false }, icons: { icon: "/brand/gb-logo.png" } };
+export const metadata: Metadata = { title: { default: "Globe Bridge CRM", template: "%s · Globe Bridge CRM" }, robots: { index: false, follow: false }, icons: { icon: "/brand/gb-mark.png" } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0A2342" };
 export const dynamic = "force-dynamic";
 export default async function Root({ children }: { children: React.ReactNode }) {

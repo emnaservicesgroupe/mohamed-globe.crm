@@ -9,7 +9,7 @@ import { documentsOf } from "@/server/files";
 import { getObligations, paymentDetail } from "@/server/finance";
 import { Act, ActionForm, F, Save, Upload } from "@/ui/client";
 import { Card, day, Facts, Head, Money, Note, Status, time } from "@/ui/kit";
-import { trim } from "@/ui/money";
+import { trim } from "@/lib/money";
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { c, t, l } = await staffPage("finance.record", "finance.view"), { id } = await params, d = await load(paymentDetail(c, id)), p = d.payment, confirm = can(c, "finance.confirm"), docs = await documentsOf("PAYMENT", id);
   const open = confirm && Number(d.unallocated) > 0 && p.status === "CONFIRMED" && p.kind === "PAYMENT" && p.partyId ? await getObligations(db, sql`v.party_type = ${p.partyType} and v.party_id = ${p.partyId} and v.currency = ${p.currency} and v.direction = ${p.direction} and v.status = 'ACTIVE' and v.balance > 0`) : [];

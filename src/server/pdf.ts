@@ -14,16 +14,40 @@ import type { Table } from "./lists";
 const root = /* turbopackIgnore: true */ process.cwd(), NAVY = "#0A2342", GOLD = "#BF9646", MUTE = "#5A6B80", LINE = "#DCE5EF";
 type Doc = PDFKit.PDFDocument;
 const AR = /[؀-ۿݐ-ݿࢠ-ࣿ]/;
-/** Arabic is shaped by the font; PDF places words left to right, so their order is turned for a right-to-left phrase. */
-const rtl = (v: string) => (AR.test(v) ? v.split(" ").reverse().join(" ") : v);
+const FLIP: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "«": "»", "»": "«" }, GAP = "\u00a0";
+/** One line of mixed text in the order it is drawn, left to right. The font already draws an Arabic run right to left, so the words of a run stay together. */
+function lineOrder(words: string[], rightToLeft: boolean) {
+  const groups: { ar: boolean; w: string[] }[] = [];
+  for (const w of words) { const ar = AR.test(w), g = groups.at(-1); if (g && g.ar === ar) g.w.push(w); else groups.push({ ar, w: [w] }); }
+  if (rightToLeft) groups.reverse();
+  // The space after an Arabic run is drawn on its left side, so the run needs a second one before the next word.
+  return groups.map((g, i) => (g.ar ? `${g.w.join(GAP).replace(/[()[\]«»]/g, (ch) => FLIP[ch])}${i < groups.length - 1 ? " " : ""}` : g.w.join(" "))).join(" ");
+}
+/** Arabic needs its own line breaking: PDF places words left to right, which would turn a right-to-left sentence around. */
+function ordered(doc: Doc, v: string, width: number) {
+  if (!AR.test(v)) return v;
+  return v.split("\n").flatMap((par) => {
+    if (!AR.test(par)) return [par];
+    const rightToLeft = AR.test(par.match(/\p{L}/u)?.[0] ?? ""), out: string[] = []; let line: string[] = [];
+    for (const w of par.split(/\s+/).filter(Boolean)) { if (line.length && doc.widthOfString(lineOrder([...line, w], rightToLeft)) > width - 2) { out.push(lineOrder(line, rightToLeft)); line = []; } line.push(w); }
+    return [...out, lineOrder(line, rightToLeft)];
+  }).join("\n");
+}
+/** Every text of a document passes here, so no screen or label can forget it. */
+function arabicReady(doc: Doc) {
+  const text = doc.text.bind(doc) as (...a: unknown[]) => Doc, height = doc.heightOfString.bind(doc);
+  const room = (a: unknown[]) => { const o = a.find((x) => x && typeof x === "object") as PDFKit.Mixins.TextOptions | undefined; return o?.lineBreak === false ? Infinity : (o?.width ?? doc.page.width - 40 - (typeof a[0] === "number" ? a[0] : doc.x)); };
+  doc.text = ((v: string, ...a: unknown[]) => text(ordered(doc, String(v), room(a)), ...a)) as Doc["text"];
+  doc.heightOfString = (v, o) => height(ordered(doc, String(v), room([o])), o);
+}
 async function logo() { const [x] = await db.select().from(s.settings).where(eq(s.settings.key, "logo")); const id = (x?.value as { docId?: string } | null)?.docId; if (id) { const [d] = await db.select().from(s.documents).where(eq(s.documents.id, id)); if (d) return readStored(d).catch(() => null); } const f = path.join(root, "public/brand/gb-logo.png"); return existsSync(f) ? f : null; }
 async function page(title: string, opts: { landscape?: boolean } = {}) {
   const doc = new PDFDocument({ size: "A4", margin: 40, layout: opts.landscape ? "landscape" : "portrait", bufferPages: true, info: { Title: title, Author: "Globe Bridge Solutions SHPK" } });
-  doc.registerFont("r", path.join(root, "assets/fonts/DejaVuSans.ttf")); doc.registerFont("b", path.join(root, "assets/fonts/DejaVuSans-Bold.ttf"));
+  arabicReady(doc); doc.registerFont("r", path.join(root, "assets/fonts/DejaVuSans.ttf")); doc.registerFont("b", path.join(root, "assets/fonts/DejaVuSans-Bold.ttf"));
   const parts: Buffer[] = []; doc.on("data", (b: Buffer) => parts.push(b));
   const done = new Promise<Buffer>((ok) => doc.on("end", () => ok(Buffer.concat(parts))));
-  const img = await logo(); let x = 40;
-  if (img) { try { doc.image(img, 40, 34, { fit: [54, 54] }); x = 104; } catch { /* an unreadable logo never blocks a document */ } }
+  const img = await logo(), x = 40;
+  if (img) { try { doc.image(img, 40, 28, { fit: [200, 34] }); } catch { /* an unreadable logo never blocks a document */ } }
   return { doc, done, x };
 }
 function finish(doc: Doc, foot: string) {
@@ -31,17 +55,17 @@ function finish(doc: Doc, foot: string) {
   for (let i = 0; i < r.count; i++) { doc.switchToPage(i); const y = doc.page.height - 34; doc.page.margins.bottom = 0; doc.font("r").fontSize(7).fillColor(MUTE).text(foot, 40, y, { width: doc.page.width - 140, lineBreak: false }).text(`${i + 1} / ${r.count}`, doc.page.width - 90, y, { width: 50, align: "right", lineBreak: false }); }
   doc.end();
 }
-const label = (doc: Doc, k: string, v: string, x: number, y: number, w: number) => { doc.font("r").fontSize(7.5).fillColor(MUTE).text(k, x, y, { width: w }); doc.font("b").fontSize(9.5).fillColor(NAVY).text(rtl(v || "—"), x, doc.y + 1, { width: w }); return doc.y; };
+const label = (doc: Doc, k: string, v: string, x: number, y: number, w: number) => { doc.font("r").fontSize(7.5).fillColor(MUTE).text(k, x, y, { width: w }); doc.font("b").fontSize(9.5).fillColor(NAVY).text(v || "—", x, doc.y + 1, { width: w }); return doc.y; };
 function grid(doc: Doc, cols: { h: string; w: number; num?: boolean }[], rows: (string | null)[][], y0: number, size = 8.5) {
   const x0 = 40; let y = y0;
   const head = () => { doc.rect(x0, y, cols.reduce((t, c) => t + c.w, 0), 20).fill(NAVY); let x = x0; for (const c of cols) { doc.font("b").fontSize(size - 0.5).fillColor("white").text(c.h, x + 5, y + 6, { width: c.w - 10, align: c.num ? "right" : "left", height: 11, ellipsis: true, lineBreak: false }); x += c.w; } y += 20; };
   head();
   for (const r of rows) {
     doc.font("r").fontSize(size);
-    const h = Math.max(...r.map((v, i) => doc.heightOfString(rtl(String(v ?? "")), { width: cols[i].w - 10 }))) + 10;
+    const h = Math.max(...r.map((v, i) => doc.heightOfString(String(v ?? ""), { width: cols[i].w - 10 }))) + 10;
     if (y + h > doc.page.height - 60) { doc.addPage(); y = 40; head(); }
     let x = x0;
-    r.forEach((v, i) => { doc.font("r").fontSize(size).fillColor("#14253A").text(rtl(String(v ?? "")), x + 5, y + 5, { width: cols[i].w - 10, align: cols[i].num ? "right" : "left" }); x += cols[i].w; });
+    r.forEach((v, i) => { doc.font("r").fontSize(size).fillColor("#14253A").text(String(v ?? ""), x + 5, y + 5, { width: cols[i].w - 10, align: cols[i].num ? "right" : "left" }); x += cols[i].w; });
     y += h; doc.moveTo(x0, y).lineTo(x0 + cols.reduce((t, c) => t + c.w, 0), y).lineWidth(0.5).strokeColor(LINE).stroke();
   }
   return y;
@@ -49,8 +73,8 @@ function grid(doc: Doc, cols: { h: string; w: number; num?: boolean }[], rows: (
 export async function invoicePdf(c: Ctx, id: string, t: T) {
   const d = await invoiceDetail(c, id), i = d.invoice, sn = d.snapshot, cn = i.type === "CREDIT_NOTE", title = t(cn ? "Credit note" : "Invoice");
   const { doc, done, x } = await page(`${title} ${i.number ?? ""}`), W = doc.page.width - 80;
-  doc.font("b").fontSize(13).fillColor(NAVY).text(sn.company.name, x, 38, { width: 290 });
-  doc.font("r").fontSize(8).fillColor(MUTE).text([sn.company.address, [sn.company.phone, sn.company.email].filter(Boolean).join(" · "), sn.company.website, sn.company.taxId && `${t("Tax number")}: ${sn.company.taxId}`].filter(Boolean).join("\n"), x, doc.y + 2, { width: 290 });
+  doc.font("b").fontSize(10).fillColor(NAVY).text(sn.company.name, x, 68, { width: 290 });
+  doc.font("r").fontSize(8).fillColor(MUTE).text([sn.company.address, [sn.company.phone, sn.company.email].filter(Boolean).join(" · "), sn.company.website, sn.company.taxId && `${t("Tax number")}: ${sn.company.taxId}`].filter(Boolean).join(" · "), x, doc.y + 2, { width: 300 });
   doc.font("b").fontSize(20).fillColor(GOLD).text(title, 350, 36, { width: W - 310, align: "right" });
   doc.font("b").fontSize(11).fillColor(NAVY).text(i.number ?? t("Draft"), 350, doc.y + 2, { width: W - 310, align: "right" });
   doc.moveTo(40, 112).lineTo(40 + W, 112).lineWidth(1.5).strokeColor(GOLD).stroke();
@@ -61,7 +85,7 @@ export async function invoicePdf(c: Ctx, id: string, t: T) {
   row(t("Total"), fmt(d.total, i.currency), true);
   if (!cn) { if (Number(d.credited)) row(t("Credit notes"), `- ${fmt(d.credited, i.currency)}`); row(t("Received"), fmt(d.received, i.currency)); row(t("Balance"), fmt(d.balance, i.currency), true); }
   if (sn.tax) { doc.font("r").fontSize(8).fillColor(MUTE).text(t("{tax} {rate}% is included in the total", { tax: sn.tax.label, rate: sn.tax.rate }), 40, y, { width: 260 }); }
-  if (i.notes) { doc.font("r").fontSize(9).fillColor("#14253A").text(rtl(i.notes), 40, y + 16, { width: W }); }
+  if (i.notes) { doc.font("r").fontSize(9).fillColor("#14253A").text(i.notes, 40, y + 16, { width: W }); }
   if (i.status === "CANCELLED" || i.status === "DRAFT") { doc.save().rotate(-30, { origin: [300, 420] }).font("b").fontSize(60).fillColor(i.status === "DRAFT" ? MUTE : "#B42318").opacity(0.18).text(t(L.INV_STATUS[i.status]).toUpperCase(), 90, 390, { width: 430, align: "center" }).restore(); doc.opacity(1); }
   finish(doc, `${sn.company.name} · ${i.number ?? t("Draft")}`);
   return { data: await done, name: `${i.number ?? "draft"}.pdf` };
@@ -69,7 +93,7 @@ export async function invoicePdf(c: Ctx, id: string, t: T) {
 export async function receiptPdf(c: Ctx, id: string, t: T) {
   const d = await paymentDetail(c, id), p = d.payment, co = await company(), refund = p.kind === "REFUND", title = t(refund ? "Refund voucher" : p.direction === "IN" ? "Receipt" : "Payment voucher");
   const { doc, done, x } = await page(`${title} ${p.receiptNo ?? p.number}`), W = doc.page.width - 80;
-  doc.font("b").fontSize(13).fillColor(NAVY).text(co.name, x, 38, { width: 290 }); doc.font("r").fontSize(8).fillColor(MUTE).text([co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean).join("\n"), x, doc.y + 2, { width: 290 });
+  doc.font("b").fontSize(10).fillColor(NAVY).text(co.name, x, 68, { width: 290 }); doc.font("r").fontSize(8).fillColor(MUTE).text([co.address, [co.phone, co.email].filter(Boolean).join(" · ")].filter(Boolean).join(" · "), x, doc.y + 2, { width: 300 });
   doc.font("b").fontSize(18).fillColor(GOLD).text(title, 350, 36, { width: W - 310, align: "right" }); doc.font("b").fontSize(11).fillColor(NAVY).text(p.receiptNo ?? p.number, 350, doc.y + 2, { width: W - 310, align: "right" });
   doc.moveTo(40, 112).lineTo(40 + W, 112).lineWidth(1.5).strokeColor(GOLD).stroke();
   label(doc, t(p.direction === "IN" ? "Received from" : "Paid to"), d.party, 40, 126, 250); label(doc, t("Amount"), fmt(p.amount, p.currency), 320, 126, 220);
@@ -87,9 +111,9 @@ export async function receiptPdf(c: Ctx, id: string, t: T) {
 }
 export async function tablePdf(tb: Table, t: T) {
   const { doc, done, x } = await page(tb.title, { landscape: true }), co = await company(), W = doc.page.width - 80;
-  doc.font("b").fontSize(15).fillColor(NAVY).text(tb.title, x, 40, { width: 500 }); doc.font("r").fontSize(9).fillColor(MUTE).text(`${co.name}${tb.sub ? ` · ${tb.sub}` : ""}`, x, doc.y + 2);
+  doc.font("b").fontSize(15).fillColor(NAVY).text(tb.title, x, 68, { width: W }); doc.font("r").fontSize(9).fillColor(MUTE).text(`${co.name}${tb.sub ? ` · ${tb.sub}` : ""}`, x, doc.y + 2);
   const size = tb.cols.length > 11 ? 6 : tb.cols.length > 8 ? 7 : 8, weight = tb.cols.map((c, i) => Math.min(Math.max(c.h.length, ...tb.rows.slice(0, 200).map((r) => String(r[i] ?? "").length), 5), 32)), sum = weight.reduce((a, b) => a + b, 0);
-  if (tb.rows.length) grid(doc, tb.cols.map((c, i) => ({ h: c.h, w: (W * weight[i]) / sum, num: c.num })), tb.rows.map((r) => r.map((v) => (v === null ? "" : String(v)))), 102, size); else doc.fontSize(10).text(t("There is nothing to show for this choice"), 40, 110);
+  if (tb.rows.length) grid(doc, tb.cols.map((c, i) => ({ h: c.h, w: (W * weight[i]) / sum, num: c.num })), tb.rows.map((r) => r.map((v) => (v === null ? "" : String(v)))), 112, size); else doc.fontSize(10).text(t("There is nothing to show for this choice"), 40, 116);
   finish(doc, `${co.name} · ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
   return done;
 }

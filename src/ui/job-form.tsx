@@ -4,7 +4,7 @@ import { jobAction } from "@/app/actions";
 import { GENDER, JOB_STATUS, LANGS } from "@/lib/labels";
 import { ActionForm, Check, F, Save, useLocale, useT, type Opt } from "./client";
 import { langName } from "./kit";
-import { trim } from "./money";
+import { trim } from "@/lib/money";
 type L = { employers: Opt[]; professions: Opt[]; destinations: Opt[]; countries: Opt[]; currencies: Opt[]; staff: Opt[] };
 export function JobForm({ v = {}, lists, outside }: { v?: Record<string, unknown>; lists: L; outside?: boolean }) {
   const t = useT(), l = useLocale(), s = (k: string) => (v[k] === null || v[k] === undefined ? "" : String(v[k])), [nat, setNat] = useState<string[]>((v.nationalities as string[]) ?? []), [lang, setLang] = useState<string[]>((v.languages as string[]) ?? []);

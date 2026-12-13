@@ -379,11 +379,12 @@ export async function updateDraft(c: Ctx, id: string, i: { dueDate?: string | nu
     await audit(tx, c, { action: "INVOICE_EDITED", entity: "invoice", entityId: id });
   });
 }
+const land = (code: string | null) => code && (new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code);
 async function snapshotFor(q: Q, c: Ctx, inv: typeof s.invoices.$inferSelect): Promise<s.InvoiceSnapshot> {
   const co = await company(q);
   let party = { name: "", ref: "", address: "", email: "", phone: "" };
-  if (inv.partyType === "CANDIDATE") { const k = one(await q.select().from(s.candidates).where(eq(s.candidates.id, inv.partyId))); party = { name: await partyName(q, "CANDIDATE", k.id), ref: k.ref, address: [k.address, k.city, k.residenceCountry].filter(Boolean).join(", "), email: k.email ?? "", phone: k.phone ?? "" }; }
-  else { const t = inv.partyType === "AGENCY" ? s.agencies : s.employers; const k = one(await q.select().from(t).where(eq(t.id, inv.partyId))); party = { name: k.name, ref: "", address: [k.address, k.city, k.countryCode].filter(Boolean).join(", "), email: k.email ?? "", phone: k.phone ?? "" }; }
+  if (inv.partyType === "CANDIDATE") { const k = one(await q.select().from(s.candidates).where(eq(s.candidates.id, inv.partyId))); party = { name: await partyName(q, "CANDIDATE", k.id), ref: k.ref, address: [k.address, k.city, land(k.residenceCountry)].filter(Boolean).join(", "), email: k.email ?? "", phone: k.phone ?? "" }; }
+  else { const t = inv.partyType === "AGENCY" ? s.agencies : s.employers; const k = one(await q.select().from(t).where(eq(t.id, inv.partyId))); party = { name: k.name, ref: "", address: [k.address, k.city, land(k.countryCode)].filter(Boolean).join(", "), email: k.email ?? "", phone: k.phone ?? "" }; }
   return { company: { name: co.name, address: co.address, email: co.email, phone: co.phone, website: co.website, taxId: co.taxId }, party, tax: co.taxRate && co.taxLabel ? { label: co.taxLabel, rate: co.taxRate } : null, issuedBy: c.user.name };
 }
 export async function issueInvoice(c: Ctx, id: string) {

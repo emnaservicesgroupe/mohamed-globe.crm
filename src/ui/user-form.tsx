@@ -4,7 +4,7 @@ import { userAction } from "@/app/actions";
 import { LOCALE_NAME, ROLE } from "@/lib/labels";
 import { PERMISSIONS, STAFF_ROLES, type Role } from "@/lib/perms";
 import { ActionForm, F, Save, useT, type Opt } from "./client";
-import { trim } from "./money";
+import { trim } from "@/lib/money";
 export function UserForm({ v = {}, roles, agencies, employers, candidates, currencies, salary, rolePerms }: { v?: Record<string, unknown>; roles: string[]; agencies: Opt[]; employers: Opt[]; candidates: Opt[]; currencies: Opt[]; salary: boolean; rolePerms: Record<string, string[]> }) {
   const t = useT(), s = (k: string) => (v[k] === null || v[k] === undefined ? "" : String(v[k])), [role, setRole] = useState(s("role") || "RECRUITER"), staff = STAFF_ROLES.includes(role as Role), extra = (v.permsExtra as string[]) ?? [], denied = (v.permsDenied as string[]) ?? [];
   return <ActionForm action={userAction} className="space-y-4"><input type="hidden" name="id" value={s("id")} /><div className="card grid-form"><F name="name" label={t("Name")} value={s("name")} required /><F name="email" type="email" label={t("E-mail (used to sign in)")} value={s("email")} required autoComplete="off" /><F name="phone" type="tel" label={t("Phone")} value={s("phone")} /><F name="role" label={t("Role")} value={role} required options={roles.map((x) => ({ v: x, l: t(ROLE[x]) }))} onChange={setRole} /><F name="locale" label={t("Language")} value={s("locale") || "en"} required options={Object.entries(LOCALE_NAME).map(([a, b]) => ({ v: a, l: b }))} />

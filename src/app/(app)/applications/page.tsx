@@ -11,7 +11,7 @@ import { Country, Empty, Head, Photo, str, time, type SP } from "@/ui/kit";
 import { Progress } from "@/ui/timeline";
 export const metadata = { title: "Applications" };
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
-  const { c, t, l } = await staffPage("applications.edit", "candidates.view_all"), sp = await searchParams, v = (k: string) => str(sp[k]), u = (k: string) => (isUuid(v(k)) ? v(k)! : null), a = s.applications;
+  const { c, t, l } = await staffPage("applications.edit", "candidates.view_all", "candidates.edit"), sp = await searchParams, v = (k: string) => str(sp[k]), u = (k: string) => (isUuid(v(k)) ? v(k)! : null), a = s.applications;
   const [o, counts, list] = await Promise.all([options(t, l),
     db.select({ stage: a.stage, n: sql<number>`count(*)::int` }).from(a).innerJoin(s.candidates, eq(s.candidates.id, a.candidateId)).where(and(candidateScope(c), eq(s.candidates.status, "ACTIVE"))).groupBy(a.stage),
     db.select({ a, k: s.candidates, employer: s.employers.name, staff: s.users.name, service: s.services.name }).from(a).innerJoin(s.candidates, eq(s.candidates.id, a.candidateId)).leftJoin(s.employers, eq(s.employers.id, a.employerId)).leftJoin(s.users, eq(s.users.id, a.assignedTo)).leftJoin(s.services, eq(s.services.id, a.serviceId))

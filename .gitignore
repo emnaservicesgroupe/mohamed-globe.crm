@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.localdb/
+.testdb/
+data/
+backups/
+test-results/
+playwright-report/
+.env
+.env.local
+.env.*.local
+LOCAL_LOGINS.txt
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store

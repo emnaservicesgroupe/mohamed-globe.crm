@@ -11,6 +11,10 @@
 - Payments list: filters for method, employee, candidate and advances.
 - Finance overview: "Of which advances" and links to the revenue reports.
 - Company logos: an "Add the logo" button at the top of each employer, agency and recruitment company page. The logo shows next to the name on the candidate page (agency, recruitment company, employers) and in the candidate list.
+- Ask the candidate: a personal upload link (24 hours, a new link stops the old one, only the documents asked for, files wait for review) sent by e-mail or prepared in WhatsApp, in the candidate's language, with an optional note. The history keeps the message without the link. Public page /u/…; database update 0004 adds the upload_requests table only.
+- Procedure documents on the candidate page: employment contract, work permit, visa application (new), embassy appointment, visa, travel ticket (new); each one missing / waiting for review / accepted / refused with the reason, with Upload, Open, Accept and Refuse.
+- Videos box with players for the introduction and work videos; every document name opens the file; document counts open the Documents tab; the Money box shows agreed, paid, of which advance, waiting and balance, and opens the Financial history.
+- Candidate page rebuilt: header with photo (change it there), reference copy, Call / WhatsApp / E-mail / Print, progress and profile-completeness bars; numbered stage steps you click to move the application; required documents checklist with Upload; assignment box (source, agency, recruitment company, responsible, department) that saves on its own; next best action; details as boxes; profile completeness, document counts, latest activity, consent and privacy.
 - Candidate list: change the stage straight from the table or the card (same rules as inside: a reason to go back, hold, reject or cancel; only for staff who may move applications). Cards rebuilt so the employer and the balance no longer overlap. Company logos bigger.
 - Reports: Revenue by month, Revenue by year, Money received per employee, Profit by service. "Owed to us" shows Unpaid or Partially paid.
 

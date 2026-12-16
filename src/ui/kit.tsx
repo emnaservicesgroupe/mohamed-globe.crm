@@ -78,3 +78,10 @@ export function Firm({ name, logo, href, label, size = 56 }: { name: string; log
   const body = <><Logo doc={logo} name={name} size={size} /><span className="min-w-0"><span className={href ? "link block font-medium" : "block font-medium"} dir="auto">{name}</span>{label && <span className="block text-xs text-mute">{label}</span>}</span></>;
   return href ? <Link href={href} className="inline-flex items-center gap-3">{body}</Link> : <span className="inline-flex items-center gap-3">{body}</span>;
 }
+/** A labelled progress bar, 0–100. */
+export const Meter = ({ label, pct, tone = "bg-gold" }: { label?: ReactNode; pct: number; tone?: string }) => {
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  return <div>{label && <div className="mb-1 flex items-center justify-between gap-2 text-sm"><span className="text-mute">{label}</span><b className="num">{p}%</b></div>}<div className="h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100}><div className={`h-2 rounded-full ${tone}`} style={{ width: `${p}%` }} /></div></div>;
+};
+/** Details as boxes, like a form you can read. Empty values say so plainly. */
+export const Tiles = ({ rows, empty, cols = 3 }: { rows: [ReactNode, ReactNode][]; empty: string; cols?: 2 | 3 }) => <dl className={`grid gap-3 ${cols === 3 ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2"}`}>{rows.map(([a, b], i) => <div key={i} className="min-w-0 rounded-lg border border-line bg-white px-3 py-2.5"><dt className="text-xs text-mute">{a}</dt><dd className={`mt-0.5 break-words ${b === null || b === undefined || b === "" || b === false ? "text-mute" : "font-medium"}`} dir="auto">{b === null || b === undefined || b === "" || b === false ? empty : b}</dd></div>)}</dl>;

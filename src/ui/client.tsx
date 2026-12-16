@@ -89,7 +89,7 @@ export function Filter({ name, label, value, options }: { name: string; label: s
   const router = useRouter(), id = useId();
   return <div className="min-w-32 flex-1"><label className="label" htmlFor={id}>{label}</label><select id={id} className="input" value={value ?? ""} onChange={(e) => { const q = new URLSearchParams(window.location.search); if (e.target.value) q.set(name, e.target.value); else q.delete(name); q.delete("page"); router.push(`?${q}`); }}><option value="">—</option>{options.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</select></div>;
 }
-export function Upload({ url = "/api/upload", data, accept, label, multiple, categories }: { url?: string; data: Record<string, string>; accept?: string; label: string; multiple?: boolean; categories?: Opt[] }) {
+export function Upload({ url = "/api/upload", data, accept, label, multiple, categories, small }: { url?: string; data: Record<string, string>; accept?: string; label: string; multiple?: boolean; categories?: Opt[]; small?: boolean }) {
   const [busy, setBusy] = useState(false), [pct, setPct] = useState(0), [err, setErr] = useState<string[]>([]), [cat, setCat] = useState(categories?.[0]?.v ?? ""), router = useRouter(), t = useT(), id = useId();
   const send = (f: File) => new Promise<string | null>((ok) => {
     const fd = new FormData(); for (const [k, v] of Object.entries(data)) fd.set(k, v); if (categories) fd.set("category", cat); fd.set("file", f);
@@ -99,7 +99,7 @@ export function Upload({ url = "/api/upload", data, accept, label, multiple, cat
   return (
     <div className="flex flex-wrap items-end gap-2">
       {categories && <div><label className="label" htmlFor={`${id}c`}>{t("Type of file")}</label><select id={`${id}c`} className="input" value={cat} onChange={(e) => setCat(e.target.value)}>{categories.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></div>}
-      <label className={`btn ${busy ? "opacity-60" : ""}`}>{busy ? `${pct}%` : label}<input type="file" className="sr-only" accept={accept} multiple={multiple} disabled={busy} onChange={async (e) => { const files = [...(e.target.files ?? [])], bad: string[] = []; e.target.value = ""; setBusy(true); setErr([]); for (const f of files) { const x = await send(f); if (x) bad.push(`${f.name}: ${x}`); } setErr(bad); setBusy(false); router.refresh(); }} /></label>
+      <label className={`btn ${small ? "btn-sm" : ""} cursor-pointer ${busy ? "opacity-60" : ""}`}>{busy ? `${pct}%` : label}<input type="file" className="sr-only" accept={accept} multiple={multiple} disabled={busy} onChange={async (e) => { const files = [...(e.target.files ?? [])], bad: string[] = []; e.target.value = ""; setBusy(true); setErr([]); for (const f of files) { const x = await send(f); if (x) bad.push(`${f.name}: ${x}`); } setErr(bad); setBusy(false); router.refresh(); }} /></label>
       {err.map((x) => <p key={x} role="alert" className="w-full text-red-700">{x}</p>)}
     </div>
   );

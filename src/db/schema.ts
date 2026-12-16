@@ -669,6 +669,23 @@ export const campaigns = pgTable("campaigns", {
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: createdAt(),
 });
+/** A personal link the candidate opens to upload missing files, without an account. Only the hash of the token is kept. */
+export const uploadRequests = pgTable("upload_requests", {
+  id: id(),
+  candidateId: uuid("candidate_id").notNull().references(() => candidates.id),
+  tokenHash: text("token_hash").notNull().unique(),
+  categories: text("categories").array().notNull(),
+  channel: text("channel", { enum: ["EMAIL", "WHATSAPP"] }).notNull(),
+  locale: text("locale", { enum: ["en", "ar", "fr", "sq"] }).notNull().default("en"),
+  note: text("note"),
+  uploads: integer("uploads").notNull().default(0),
+  createdBy: uuid("created_by").references((): AnyPgColumn => users.id),
+  createdAt: createdAt(),
+  expiresAt: at("expires_at").notNull(),
+  revokedAt: at("revoked_at"),
+}, (t) => [index("upload_requests_candidate_ix").on(t.candidateId)]);
+export type UploadRequest = typeof uploadRequests.$inferSelect;
+
 export const communications = pgTable("communications", {
   id: id(),
   channel: text("channel", { enum: ["EMAIL", "PHONE", "WHATSAPP", "NOTE"] }).notNull(),

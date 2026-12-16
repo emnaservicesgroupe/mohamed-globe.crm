@@ -23,9 +23,11 @@ export const DOC_CATEGORIES = {
   WORK_VIDEO: { label: "Work video", private: false, kind: "video" },
   CONTRACT: { label: "Employment contract", private: true, kind: "doc" },
   WORK_PERMIT: { label: "Work permit", private: true, kind: "doc" },
+  VISA_APPLICATION: { label: "Visa application", private: true, kind: "doc" },
   VISA: { label: "Visa document", private: true, kind: "doc" },
   EMBASSY: { label: "Embassy appointment", private: true, kind: "doc" },
   POLICE_RECORD: { label: "Police record", private: true, kind: "doc" },
+  TRAVEL_TICKET: { label: "Travel ticket", private: true, kind: "doc" },
   LOGO: { label: "Company logo", private: false, kind: "image" },
   AGREEMENT: { label: "Agreement", private: true, kind: "doc" },
   PURCHASE_INVOICE: { label: "Purchase invoice", private: true, kind: "doc" },
@@ -34,6 +36,10 @@ export const DOC_CATEGORIES = {
 } as const;
 export type DocCategory = keyof typeof DOC_CATEGORIES;
 export const VIDEO_CATEGORIES: DocCategory[] = ["INTRO_VIDEO", "WORK_VIDEO"];
+/** The papers of the procedure, in the order they usually arrive. */
+export const PROCEDURE_DOCS: DocCategory[] = ["CONTRACT", "WORK_PERMIT", "VISA_APPLICATION", "EMBASSY", "VISA", "TRAVEL_TICKET"];
+/** What a candidate may be asked to send through a personal link. Never company papers. */
+export const ASKABLE_DOCS: DocCategory[] = ["PHOTO", "PASSPORT", "CV", "BIRTH_CERTIFICATE", "WORK_CERTIFICATE", "EDUCATION_CERTIFICATE", "PASSPORT_PHOTO", "POLICE_RECORD", "INTRO_VIDEO", "WORK_VIDEO", "OTHER"];
 /** The only files an employer can ever receive, whatever else goes wrong. */
 export const EMPLOYER_CATEGORIES: DocCategory[] = ["PHOTO", "INTRO_VIDEO", "WORK_VIDEO"];
 const LIMIT = { image: 15 * MB, doc: 25 * MB, video: 300 * MB };

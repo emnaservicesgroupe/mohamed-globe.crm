@@ -15,8 +15,10 @@ import * as F from "@/server/finance";
 import * as M from "@/server/mail";
 import * as P from "@/server/people";
 import * as S from "@/server/sharing";
+import * as R from "@/server/requests";
+import { requireUser } from "@/server/auth";
 import { decideAction } from "@/server/tools";
-import { finish, open, signed, type Form } from "./form";
+import { finish, open, signed, Form as FormReader, type Form, type Result } from "./form";
 
 /* ================= sign-in and own account ================= */
 export const loginAction = open(async (f) => { const r = await A.login(f.s("email"), f.s("password")); return { go: r === "mfa" ? "/login?step=code" : "/" }; });
@@ -232,3 +234,20 @@ export async function chatAction(history: ChatMsg[]): Promise<ChatReply> {
   return r?.error ? { error: r.error } : out;
 }
 export const decideActionAction = signed(async (c, f) => { await decideAction(c, f.s("id"), f.s("to") === "yes"); return { ok: f.s("to") === "yes" ? "Done" : "Cancelled" }; });
+/** Assignment box on the candidate page: only source, companies, department and responsible employee change. */
+export const assignAction = signed(async (c, f) => {
+  await P.updateCandidate(c, f.s("id"), { ...f.pick("recruiterId", "agencyId", "departmentId", "assignedTo"), sourceType: f.s("sourceType") || "DIRECT" }, { version: Number(f.s("version")) });
+  return { ok: "Saved" };
+});
+/** Ask the candidate for missing files. For WhatsApp the answer carries the prepared message address, opened on the staff phone or computer. */
+export async function askCandidateAction(fd: FormData): Promise<Result & { wa?: string | null }> {
+  const c = await requireUser(), f = new FormReader(fd);
+  if (c.user.mustChangePassword) return { go: "/change-password" };
+  let wa: string | null = null;
+  const r = await finish(async () => {
+    const x = await R.askCandidate(c, { candidateId: f.s("candidateId"), channel: f.s("channel"), locale: f.s("locale"), categories: f.list("categories"), note: f.s("note") || undefined });
+    wa = x.whatsapp;
+    return { ok: x.status === "SENT" ? "The e-mail was sent" : x.status === "SKIPPED" ? "The e-mail was saved in the outbox (sending is off in this copy)" : "The WhatsApp message is ready. Press send in WhatsApp" };
+  });
+  return r?.error ? r : { ...r, wa };
+}

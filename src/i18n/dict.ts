@@ -301,6 +301,97 @@ Of which further payments|منها دفعات إضافية|Dont paiements compl�
 Change the logo|تغيير الشعار|Changer le logo|Ndrysho logon
 Add the logo|إضافة الشعار|Ajouter le logo|Shto logon
 Main steps|الخطوات الرئيسية|Étapes principales|Hapat kryesorë
+Check the details and accept the file|راجع البيانات واقبل الملف|Vérifiez les informations et acceptez le dossier|Kontrolloni të dhënat dhe pranoni dosjen
+Create the first application|أنشئ الطلب الأول|Créer la première candidature|Krijoni aplikimin e parë
+Upload the missing documents|ارفع المستندات الناقصة|Téléversez les documents manquants|Ngarkoni dokumentet që mungojnë
+Balance to collect|الرصيد المطلوب تحصيله|Solde à encaisser|Balanca për t'u arkëtuar
+{n} open tasks|{n} مهام مفتوحة|{n} tâches ouvertes|{n} detyra të hapura
+Next step|الخطوة التالية|Étape suivante|Hapi tjetër
+Change photo|تغيير الصورة|Changer la photo|Ndrysho foton
+Add a photo|إضافة صورة|Ajouter une photo|Shto një foto
+Registered|تاريخ التسجيل|Inscrit le|Regjistruar më
+Call|اتصال|Appeler|Telefono
+Edit profile|تعديل الملف|Modifier le profil|Ndrysho profilin
+Upload document|رفع مستند|Téléverser un document|Ngarko dokument
+Profile completeness|اكتمال الملف|Profil complété|Plotësimi i profilit
+Where this application is, from the first contact to arrival. Click a step to move it there.|أين وصل هذا الطلب، من أول تواصل حتى الوصول. اضغط على خطوة لنقل الطلب إليها.|Où en est cette candidature, du premier contact à l'arrivée. Cliquez sur une étape pour l'y déplacer.|Ku ndodhet ky aplikim, nga kontakti i parë deri te mbërritja. Klikoni një hap për ta zhvendosur aty.
+Where this application is, from the first contact to arrival.|أين وصل هذا الطلب، من أول تواصل حتى الوصول.|Où en est cette candidature, du premier contact à l'arrivée.|Ku ndodhet ky aplikim, nga kontakti i parë deri te mbërritja.
+No application yet.|لا يوجد طلب بعد.|Aucune candidature pour le moment.|Ende pa aplikim.
+Required documents|المستندات المطلوبة|Documents requis|Dokumentet e kërkuara
+{a} of {b} in the file|{a} من {b} في الملف|{a} sur {b} dans le dossier|{a} nga {b} në dosje
+{n} missing|{n} ناقصة|{n} manquants|{n} mungojnë
+In the file|موجود في الملف|Dans le dossier|Në dosje
+Missing|ناقص|Manquant|Mungon
+Upload|رفع|Téléverser|Ngarko
+Assignment|التعيين|Affectation|Caktimi
+Who brought this candidate, who looks after them, and which employer they are applied to.|من أحضر هذا المرشح، ومن يتابعه، ولأي صاحب عمل تقدّم.|Qui a amené ce candidat, qui le suit et chez quel employeur il a postulé.|Kush e solli këtë kandidat, kush kujdeset për të dhe te cili punëdhënës ka aplikuar.
+Save assignment|حفظ التعيين|Enregistrer l'affectation|Ruaj caktimin
+Not applied to an employer yet|لم يتقدّم إلى صاحب عمل بعد|Pas encore de candidature chez un employeur|Ende pa aplikim te një punëdhënës
+Not provided|غير متوفر|Non renseigné|Nuk është dhënë
+The profile is complete.|الملف مكتمل.|Le profil est complet.|Profili është i plotë.
+Complete the profile|أكمل الملف|Compléter le profil|Plotësoni profilin
+See all|عرض الكل|Tout voir|Shiko të gjitha
+Latest activity|آخر النشاطات|Activité récente|Aktiviteti i fundit
+Nothing yet.|لا شيء بعد.|Rien pour le moment.|Asgjë ende.
+Consent and privacy|الموافقة والخصوصية|Consentement et confidentialité|Pëlqimi dhe privatësia
+Next best action|الخطوة المقترحة التالية|Prochaine action conseillée|Veprimi i radhës i sugjeruar
+Nothing waiting. Everything is up to date.|لا شيء معلّق. كل شيء محدّث.|Rien en attente. Tout est à jour.|Asgjë në pritje. Gjithçka është e përditësuar.
+Copy the reference|نسخ الرقم المرجعي|Copier la référence|Kopjo referencën
+Copy|نسخ|Copier|Kopjo
+Photo|الصورة|Photo|Foto
+Expires within 6 months|تنتهي صلاحيته خلال 6 أشهر|Expire dans moins de 6 mois|Skadon brenda 6 muajve
+approved|مقبولة|approuvés|të miratuara
+waiting for review|بانتظار المراجعة|en attente de vérification|në pritje të shqyrtimit
+rejected|مرفوضة|refusés|të refuzuara
+
+Ask the candidate|اطلب من المرشح|Demander au candidat|Kërkoji kandidatit
+Ask for the missing documents|طلب المستندات الناقصة|Demander les documents manquants|Kërko dokumentet që mungojnë
+stopped|موقوف|arrêté|ndalur
+expired|منتهي|expiré|skaduar
+works until {date}|صالح حتى {date}|valable jusqu'au {date}|vlen deri më {date}
+Refused, send a new one|مرفوض، أرسل نسخة جديدة|Refusé, envoyez-en un nouveau|Refuzuar, dërgoni një të ri
+Accept|قبول|Accepter|Prano
+Why is it refused?|لماذا تم الرفض؟|Pourquoi est-il refusé ?|Pse refuzohet?
+Refuse|رفض|Refuser|Refuzo
+Last link sent|آخر رابط أُرسل|Dernier lien envoyé|Lidhja e fundit e dërguar
+All documents|كل المستندات|Tous les documents|Të gjitha dokumentet
+Procedure documents|مستندات الإجراءات|Documents de la procédure|Dokumentet e procedurës
+{a} of {b} accepted|{a} من {b} مقبولة|{a} sur {b} acceptés|{a} nga {b} të pranuara
+Upload each paper when it is ready. It waits for review until a manager accepts it.|ارفع كل وثيقة عندما تجهز. تبقى بانتظار المراجعة حتى يقبلها المدير.|Téléversez chaque document quand il est prêt. Il attend la vérification jusqu'à ce qu'un responsable l'accepte.|Ngarkoni çdo dokument kur të jetë gati. Pret shqyrtimin derisa një menaxher ta pranojë.
+Videos|الفيديوهات|Vidéos|Videot
+Employers only see accepted videos.|أصحاب العمل يرون فقط الفيديوهات المقبولة.|Les employeurs ne voient que les vidéos acceptées.|Punëdhënësit shohin vetëm videot e pranuara.
+No video yet|لا يوجد فيديو بعد|Pas encore de vidéo|Ende pa video
+The e-mail was saved in the outbox (sending is off in this copy)|حُفظ البريد في صندوق الصادر (الإرسال متوقف في هذه النسخة)|L'e-mail a été enregistré dans la boîte d'envoi (l'envoi est désactivé dans cette copie)|E-maili u ruajt te dalja (dërgimi është i fikur në këtë kopje)
+The WhatsApp message is ready. Press send in WhatsApp|رسالة واتساب جاهزة. اضغط إرسال في واتساب|Le message WhatsApp est prêt. Appuyez sur envoyer dans WhatsApp|Mesazhi në WhatsApp është gati. Shtypni dërgo në WhatsApp
+Send your documents|أرسل مستنداتك|Envoyez vos documents|Dërgoni dokumentet tuaja
+Hello {name},|مرحباً {name}،|Bonjour {name},|Përshëndetje {name},
+Please send the documents below. Each file is checked by our team.|يرجى إرسال المستندات التالية. فريقنا يراجع كل ملف.|Merci d'envoyer les documents ci-dessous. Chaque fichier est vérifié par notre équipe.|Ju lutemi dërgoni dokumentet më poshtë. Çdo skedar kontrollohet nga ekipi ynë.
+This link works until {date}.|هذا الرابط صالح حتى {date}.|Ce lien est valable jusqu'au {date}.|Kjo lidhje vlen deri më {date}.
+PDF, JPG and PNG up to 25 MB; videos up to 300 MB.|PDF وJPG وPNG حتى 25 ميغابايت؛ الفيديو حتى 300 ميغابايت.|PDF, JPG et PNG jusqu'à 25 Mo ; vidéos jusqu'à 300 Mo.|PDF, JPG dhe PNG deri në 25 MB; video deri në 300 MB.
+Send another file|أرسل ملفاً آخر|Envoyer un autre fichier|Dërgo një skedar tjetër
+Visa application|طلب التأشيرة|Demande de visa|Aplikimi për vizë
+Travel ticket|تذكرة السفر|Billet de voyage|Bileta e udhëtimit
+There is no phone number on this file|لا يوجد رقم هاتف في هذا الملف|Il n'y a pas de numéro de téléphone dans ce dossier|Nuk ka numër telefoni në këtë dosje
+Documents we still need from you|المستندات التي ما زلنا نحتاجها منك|Les documents dont nous avons encore besoin|Dokumentet që na duhen ende nga ju
+To continue your file we still need:|لمتابعة ملفك ما زلنا نحتاج:|Pour continuer votre dossier, il nous faut encore :|Për të vazhduar dosjen tuaj na duhen ende:
+Please send them through this personal link (it works for {h} hours):|يرجى إرسالها عبر هذا الرابط الشخصي (صالح لمدة {h} ساعة):|Merci de les envoyer par ce lien personnel (valable {h} heures) :|Ju lutemi dërgojini përmes kësaj lidhjeje personale (vlen {h} orë):
+personal upload link|رابط الرفع الشخصي|lien personnel d'envoi|lidhje personale ngarkimi
+The e-mail could not be sent: {error}|تعذّر إرسال البريد: {error}|L'e-mail n'a pas pu être envoyé : {error}|E-maili nuk u dërgua: {error}
+This document was not asked for|هذا المستند لم يُطلب|Ce document n'a pas été demandé|Ky dokument nuk është kërkuar
+Too many files through this link. Please ask for a new one|ملفات كثيرة عبر هذا الرابط. يرجى طلب رابط جديد|Trop de fichiers par ce lien. Demandez-en un nouveau|Shumë skedarë përmes kësaj lidhjeje. Kërkoni një të re
+Candidate {ref} sent a file to review|المرشح {ref} أرسل ملفاً للمراجعة|Le candidat {ref} a envoyé un fichier à vérifier|Kandidati {ref} dërgoi një skedar për shqyrtim
+The candidate gets a personal link to upload the files without an account. Each file arrives in Documents as waiting for review.|يحصل المرشح على رابط شخصي لرفع الملفات دون حساب. يصل كل ملف إلى المستندات بانتظار المراجعة.|Le candidat reçoit un lien personnel pour envoyer les fichiers sans compte. Chaque fichier arrive dans Documents en attente de vérification.|Kandidati merr një lidhje personale për të ngarkuar skedarët pa llogari. Çdo skedar mbërrin te Dokumentet në pritje të shqyrtimit.
+Send by|الإرسال عبر|Envoyer par|Dërgo me
+Message language|لغة الرسالة|Langue du message|Gjuha e mesazhit
+Documents to ask for|المستندات المطلوبة|Documents à demander|Dokumentet për t'u kërkuar
+Personal note (optional)|ملاحظة شخصية (اختياري)|Note personnelle (facultatif)|Shënim personal (opsional)
+Added to the message as written, in any language.|تُضاف إلى الرسالة كما هي، بأي لغة.|Ajoutée au message telle quelle, dans n'importe quelle langue.|Shtohet në mesazh siç është shkruar, në çdo gjuhë.
+The link works for 24 hours. Sending a new link stops the previous one.|الرابط صالح لمدة 24 ساعة. إرسال رابط جديد يوقف الرابط السابق.|Le lien est valable 24 heures. Un nouveau lien arrête le précédent.|Lidhja vlen 24 orë. Dërgimi i një lidhjeje të re ndalon të mëparshmen.
+Open WhatsApp|افتح واتساب|Ouvrir WhatsApp|Hap WhatsApp
+Send the e-mail|أرسل البريد|Envoyer l'e-mail|Dërgo e-mailin
+Prepare the WhatsApp message|جهّز رسالة واتساب|Préparer le message WhatsApp|Përgatit mesazhin në WhatsApp
+Choose at least one document|اختر مستنداً واحداً على الأقل|Choisissez au moins un document|Zgjidhni të paktën një dokument
+
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

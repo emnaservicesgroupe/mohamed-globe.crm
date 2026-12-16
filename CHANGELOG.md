@@ -11,6 +11,7 @@
 - Payments list: filters for method, employee, candidate and advances.
 - Finance overview: "Of which advances" and links to the revenue reports.
 - Company logos: an "Add the logo" button at the top of each employer, agency and recruitment company page. The logo shows next to the name on the candidate page (agency, recruitment company, employers) and in the candidate list.
+- Candidate list: change the stage straight from the table or the card (same rules as inside: a reason to go back, hold, reject or cancel; only for staff who may move applications). Cards rebuilt so the employer and the balance no longer overlap. Company logos bigger.
 - Reports: Revenue by month, Revenue by year, Money received per employee, Profit by service. "Owed to us" shows Unpaid or Partially paid.
 
 **Fixed**

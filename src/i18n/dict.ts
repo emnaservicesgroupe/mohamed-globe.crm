@@ -300,6 +300,7 @@ Of which advance|منها دفعة مقدمة|Dont acompte|Nga e cila paradhëni
 Of which further payments|منها دفعات إضافية|Dont paiements complémentaires|Nga të cilat pagesa të mëtejshme
 Change the logo|تغيير الشعار|Changer le logo|Ndrysho logon
 Add the logo|إضافة الشعار|Ajouter le logo|Shto logon
+Main steps|الخطوات الرئيسية|Étapes principales|Hapat kryesorë
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

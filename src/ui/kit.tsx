@@ -37,7 +37,7 @@ export function Tabs({ items, now }: { items: { key: string; label: string; href
 // eslint-disable-next-line @next/next/no-img-element
 export const Photo = ({ doc, name, size = 36, src }: { doc?: string | null; name: string; size?: number; src?: string }) => (doc ? <img src={src ?? `/api/files/${doc}`} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover ring-1 ring-line" style={{ width: size, height: size }} loading="lazy" /> : <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-full bg-sky font-semibold text-navy" style={{ width: size, height: size, fontSize: size * 0.36 }}>{name.split(" ").filter(Boolean).slice(0, 2).map((x) => x[0]).join("").toUpperCase()}</span>);
 // eslint-disable-next-line @next/next/no-img-element
-export const Logo = ({ doc, name, size = 32 }: { doc?: string | null; name: string; size?: number }) => (doc ? <img src={`/api/files/${doc}`} alt="" className="shrink-0 rounded object-contain ring-1 ring-line" style={{ width: size, height: size }} loading="lazy" /> : <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded bg-navy font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }}>{name.slice(0, 1).toUpperCase()}</span>);
+export const Logo = ({ doc, name, size = 44 }: { doc?: string | null; name: string; size?: number }) => (doc ? <img src={`/api/files/${doc}`} alt="" className="shrink-0 rounded bg-white object-contain p-0.5 ring-1 ring-line" style={{ width: Math.round(size * 2), height: size }} loading="lazy" /> : <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded bg-navy font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }}>{name.slice(0, 1).toUpperCase()}</span>);
 export const day = (d: string | Date | null | undefined, l: Locale) => (d ? new Intl.DateTimeFormat(l === "ar" ? "ar-u-nu-latn" : l === "en" ? "en-GB" : l, { dateStyle: "medium", timeZone: typeof d === "string" && d.length === 10 ? "UTC" : "Europe/Tirane" }).format(typeof d === "string" ? new Date(d.length === 10 ? `${d}T00:00:00Z` : d) : d) : "—");
 export const time = (d: string | Date | null | undefined, l: Locale) => (d ? new Intl.DateTimeFormat(l === "ar" ? "ar-u-nu-latn" : l === "en" ? "en-GB" : l, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Tirane" }).format(new Date(d)) : "—");
 export function Pager({ page, pages, total, href, t }: { page: number; pages: number; total: number; href: (p: number) => string; t: T }) {
@@ -74,7 +74,7 @@ export function MoneySummary({ rows, t }: { rows: Sum[]; t: T }) {
   })}</div>;
 }
 /** A company with its logo and name. A link only for people who may open the company. */
-export function Firm({ name, logo, href, label, size = 28 }: { name: string; logo?: string | null; href?: string | null; label?: string; size?: number }) {
-  const body = <><Logo doc={logo} name={name} size={size} /><span className="min-w-0"><span className={href ? "link block" : "block"} dir="auto">{name}</span>{label && <span className="block text-xs text-mute">{label}</span>}</span></>;
-  return href ? <Link href={href} className="inline-flex items-center gap-2">{body}</Link> : <span className="inline-flex items-center gap-2">{body}</span>;
+export function Firm({ name, logo, href, label, size = 56 }: { name: string; logo?: string | null; href?: string | null; label?: string; size?: number }) {
+  const body = <><Logo doc={logo} name={name} size={size} /><span className="min-w-0"><span className={href ? "link block font-medium" : "block font-medium"} dir="auto">{name}</span>{label && <span className="block text-xs text-mute">{label}</span>}</span></>;
+  return href ? <Link href={href} className="inline-flex items-center gap-3">{body}</Link> : <span className="inline-flex items-center gap-3">{body}</span>;
 }

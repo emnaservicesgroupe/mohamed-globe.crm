@@ -4,12 +4,13 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db, s } from "@/db";
 import { ALL_PERMISSIONS, ROLES, type Permission, type Role } from "@/lib/perms";
-import type { Currency } from "@/lib/money";
+import { parseAmount, type Currency } from "@/lib/money";
 import * as A from "@/server/auth";
 import * as B from "@/server/business";
 import { AI_DEFAULT, aiSettings, chat, testAi, type AiSettings, type ChatMsg } from "@/server/ai";
 import { AppError, audit, checkPasswordRules, COMPANY_DEFAULT, need, notFound, randomToken, saveSetting, sha256, today, type Ctx } from "@/server/core";
 import * as Files from "@/server/files";
+import * as I from "@/server/intake";
 import * as F from "@/server/finance";
 import * as M from "@/server/mail";
 import * as P from "@/server/people";
@@ -46,6 +47,15 @@ const candidateFrom = (f: Form) => ({
 export const candidateAction = signed(async (c, f) => {
   const id = f.s("id"), professions = f.list("professions");
   if (id) { await P.updateCandidate(c, id, candidateFrom(f), { version: Number(f.s("version")), professions }); return { go: c.staff ? `/candidates/${id}` : `/portal/candidates/${id}` }; }
+  if (c.staff && (f.s("destination") || f.b("received"))) {
+    const cur = f.s("plan_amount") ? f.cur("plan_currency") : undefined, currency = f.b("received") ? await accountCurrency(f.s("accountId")) : undefined;
+    const r = await I.registerCandidate(c, {
+      candidate: candidateFrom(f), allowSimilar: f.b("allowSimilar"), professions, key: f.s("idempotencyKey"),
+      application: f.s("destination") ? { destination: f.s("destination"), serviceId: f.n("serviceId"), special: cur ? { amount: f.amount("plan_amount", cur), currency: cur, reason: f.s("planReason"), advance: f.amount("plan_advance", cur, true) || null } : undefined } : null,
+      payment: currency ? { ...payFields(f, currency), currency, isAdvance: f.b("isAdvance") } : null,
+    });
+    return { go: `/candidates/${r.candidate.id}?tab=money` };
+  }
   const k = await P.createCandidate(c, candidateFrom(f), { allowSimilar: f.b("allowSimilar"), professions, draft: c.staff ? undefined : "AGENCY" });
   if (!c.staff) { if (f.s("destination")) await P.createApplication(c, k.id, { destination: f.s("destination"), serviceId: f.n("serviceId") }); return { go: `/portal/candidates/${k.id}` }; }
   return { go: `/candidates/${k.id}?tab=documents` };
@@ -109,17 +119,24 @@ const payFields = (f: Form, cur: Currency) => ({ amount: f.amount("amount", cur)
 async function accountCurrency(id: string) { const [a] = z.uuid().safeParse(id).success ? await db.select().from(s.accounts).where(eq(s.accounts.id, id)) : []; if (!a) throw new AppError("Choose the cash box or bank account"); return a.currency; }
 export const paymentAction = signed(async (c, f) => {
   const currency = await accountCurrency(f.s("accountId"));
-  const p = await F.recordPayment(c, { ...payFields(f, currency), currency, direction: f.s("direction") === "OUT" ? "OUT" : "IN", partyType: f.s("partyType") as F.Party, partyId: f.n("partyId"), partyLabel: f.n("partyLabel"), obligationIds: f.list("obligationIds"), applicationId: f.n("applicationId"), onlyListed: f.b("onlyListed") });
+  const p = await F.recordPayment(c, { ...payFields(f, currency), currency, direction: f.s("direction") === "OUT" ? "OUT" : "IN", partyType: f.s("partyType") as F.Party, partyId: f.n("partyId"), partyLabel: f.n("partyLabel"), obligationIds: f.list("obligationIds"), applicationId: f.n("applicationId"), onlyListed: f.b("onlyListed"), forCandidateId: f.n("forCandidateId"), isAdvance: f.b("isAdvance") });
   return p.status === "CONFIRMED" ? { ok: "Payment {number} saved and confirmed", vars: { number: p.number } } : { ok: "Payment {number} saved. It waits for confirmation", vars: { number: p.number } };
 });
 export const payObligationAction = signed(async (c, f) => { await F.payObligation(c, f.s("id"), payFields(f, await accountCurrency(f.s("accountId")))); return {}; });
 export const confirmPaymentAction = signed(async (c, f) => { await F.confirmPayment(c, f.s("id")); return {}; });
 export const closePaymentAction = signed(async (c, f) => { await F.closePayment(c, f.s("id"), f.s("to") as "REJECTED", f.s("reason")); return {}; });
-export const refundAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); await F.refund(c, { obligationId: f.s("obligationId"), amount: f.amount("amount", cur), method: f.s("method") as "CASH", accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.s("bankRef"), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey") }); return {}; });
+export const refundAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); await F.refund(c, { obligationId: f.s("obligationId"), amount: f.amount("amount", cur), method: f.s("method") as "CASH", accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.s("bankRef"), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey"), payer: f.n("payer") }); return {}; });
+export const returnAdvanceAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); await F.returnAdvance(c, { paymentId: f.s("paymentId"), amount: f.amount("amount", cur), method: f.s("method") as "CASH", accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.n("bankRef"), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey") }); return {}; });
+export const planAction = signed(async (c, f) => {
+  const cur = f.cur(), days = f.all("partOn"), parts = f.all("partAmount");
+  await F.savePlan(c, f.s("id"), f.b("remove") ? [] : days.map((dueOn, i) => { const amount = parseAmount(parts[i], cur); if (!amount) throw new AppError("Every installment must be above zero"); return { dueOn, amount }; }));
+  return {};
+});
 export const creditAction = signed(async (c, f) => { await F.allocateCredit(c, f.s("paymentId"), f.s("obligationId"), f.amount("amount", f.cur())); return {}; });
 export const adjustAction = signed(async (c, f) => { await F.adjustObligation(c, f.s("id"), f.amount("amount", f.cur()), f.s("reason")); return {}; });
 export const cancelObligationAction = signed(async (c, f) => { await F.cancelObligation(c, f.s("id"), f.s("reason")); return {}; });
 export const draftInvoiceAction = signed(async (c, f) => { const i = await F.draftInvoice(c, f.list("obligationIds"), { dueDate: f.n("dueDate") }); return { go: `/finance/invoices/${i.id}` }; });
+export const advanceInvoiceAction = signed(async (c, f) => { const o = await F.obligation(db, f.s("obligationId")), i = await F.draftAdvanceInvoice(c, o.id, f.amount("amount", o.currency), { dueDate: f.n("dueDate") }); return { go: `/finance/invoices/${i.id}` }; });
 export const updateInvoiceAction = signed(async (c, f) => { await F.updateDraft(c, f.s("id"), { dueDate: f.n("dueDate"), notes: f.n("notes"), lines: f.list("line").map((id) => ({ id, description: f.s(`d_${id}`) })) }); return {}; });
 export const issueInvoiceAction = signed(async (c, f) => { await F.issueInvoice(c, f.s("id")); return {}; });
 export const cancelInvoiceAction = signed(async (c, f) => { await F.cancelInvoice(c, f.s("id"), f.s("reason")); return {}; });

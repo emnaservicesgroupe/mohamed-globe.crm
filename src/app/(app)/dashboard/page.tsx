@@ -28,6 +28,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ] as [string, number, string][] : [];
   const main = o.stageRows.filter((x) => x.kind === "MAIN"), max = Math.max(1, ...main.map((x) => st?.stages[x.code] ?? 0));
   const open = (dir: "IN" | "OUT") => { const m = new Map<string, string>(); for (const r of money?.open ?? []) if (r.direction === dir) m.set(r.currency, add(m.get(r.currency), r.due, r.agreed)); return [...m].map(([currency, amount]) => ({ currency, amount })); };
+  const held = (dir: "IN" | "OUT") => { const m = new Map<string, string>(); for (const a of money?.advances ?? []) if (a.direction === dir) m.set(a.currency, add(m.get(a.currency), a.amount)); return [...m].map(([currency, amount]) => ({ currency, amount })); };
   return (
     <>
       <Head title={hello} sub={new Intl.DateTimeFormat(l === "ar" ? "ar-u-nu-latn" : l, { dateStyle: "full", timeZone: "Europe/Tirane" }).format(new Date())}>
@@ -54,6 +55,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <tr><td>{t("Net profit this month")}</td><td className="text-end"><MoneyList list={money.pnlMonth.map((x) => ({ currency: x.currency, amount: x.net }))} /></td></tr>
               <tr><td>{t("Owed to us")}</td><td className="text-end"><MoneyList list={open("IN")} /></td></tr>
               <tr><td>{t("Owed by us")}</td><td className="text-end"><MoneyList list={open("OUT")} /></td></tr>
+              {([["IN", "Advances received, not used"], ["OUT", "Advances paid, not used"]] as const).map(([d, n]) => <tr key={d}><td><Link className="link" href="/finance/reports?name=advances">{t(n)}</Link></td><td className="text-end"><MoneyList list={held(d)} /></td></tr>)}
+              {([["IN", "late", "Installments late"], ["IN", "soon", "Installments in the next 30 days"], ["OUT", "soon", "Installments we must pay (30 days)"]] as const).map(([d, k, n]) => <tr key={d + k}><td><Link className="link" href="/finance/reports?name=installments">{t(n)}</Link></td><td className={`text-end ${k === "late" && money.installments.some((x) => x.direction === d && x.late_n) ? "text-red-700" : ""}`}><MoneyList list={money.installments.filter((x) => x.direction === d).map((x) => ({ currency: x.currency, amount: d === "OUT" ? add(x.late, x.soon) : x[k] })).filter((x) => Number(x.amount))} /></td></tr>)}
               <tr><td><Link className="link" href="/finance/payments?status=PENDING">{t("Waiting for confirmation")}</Link></td><td className="num text-end">{money.pending.reduce((a, x) => a + x.n, 0)}</td></tr>
             </tbody></table></Card>}
           {st && <Card title={t("Destinations")}>{st.byDestination.length ? <ul className="space-y-1">{st.byDestination.map((x) => <li key={x.code} className="flex items-center gap-2"><Flag code={x.code} /><span className="flex-1">{countryName(x.code, l)}</span><span className="num">{x.n}</span></li>)}</ul> : <p className="text-mute">{t("No applications yet.")}</p>}</Card>}

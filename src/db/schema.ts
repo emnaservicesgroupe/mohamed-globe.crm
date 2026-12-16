@@ -506,6 +506,12 @@ export const payments = pgTable("payments", {
   paidOn: date("paid_on").notNull(),
   bankRef: text("bank_ref"),
   note: text("note"),
+  /** A company can pay for one named candidate: this money is kept for that person and may pay what the person owes. */
+  forCandidateId: uuid("for_candidate_id").references(() => candidates.id),
+  /** Marked as the agreed advance. Only a label: the money counts once, like any other payment. */
+  isAdvance: boolean("is_advance").notNull().default(false),
+  /** Set when an unused advance is given back. */
+  refundOf: uuid("refund_of").references((): AnyPgColumn => payments.id),
   status: text("status", { enum: ["PENDING", "CONFIRMED", "REJECTED", "REVERSED"] }).notNull().default("PENDING"),
   evidenceDocId: uuid("evidence_doc_id").references(() => documents.id),
   collectedBy: uuid("collected_by").references(() => users.id),
@@ -517,7 +523,7 @@ export const payments = pgTable("payments", {
   closeReason: text("close_reason"),
   idempotencyKey: text("idempotency_key").notNull().unique(),
   createdAt: createdAt(),
-}, (t) => [index("payments_day_ix").on(t.status, t.paidOn), index("payments_party_ix").on(t.partyType, t.partyId)]);
+}, (t) => [index("payments_day_ix").on(t.status, t.paidOn), index("payments_party_ix").on(t.partyType, t.partyId), index("payments_for_ix").on(t.forCandidateId), index("payments_refund_ix").on(t.refundOf)]);
 export const allocations = pgTable("allocations", {
   id: id(),
   paymentId: uuid("payment_id").notNull().references(() => payments.id),
@@ -527,10 +533,22 @@ export const allocations = pgTable("allocations", {
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("allocations_pair_uq").on(t.paymentId, t.obligationId), index("allocations_ob_ix").on(t.obligationId)]);
 
+/** When an agreed amount is paid in parts. Only dates and parts: the total always equals the agreed amount. A changed plan is a new set of rows. */
+export const installments = pgTable("installments", {
+  id: id(),
+  obligationId: uuid("obligation_id").notNull().references(() => obligations.id),
+  no: integer("no").notNull(),
+  dueOn: date("due_on").notNull(),
+  amount: money("amount").notNull(),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: createdAt(),
+  replacedAt: at("replaced_at"),
+}, (t) => [uniqueIndex("installments_live_uq").on(t.obligationId, t.no).where(sql`replaced_at is null`), index("installments_due_ix").on(t.dueOn)]);
+
 export const invoices = pgTable("invoices", {
   id: id(),
   number: text("number").unique(),
-  type: text("type", { enum: ["INVOICE", "CREDIT_NOTE"] }).notNull().default("INVOICE"),
+  type: text("type", { enum: ["INVOICE", "CREDIT_NOTE", "ADVANCE"] }).notNull().default("INVOICE"),
   status: text("status", { enum: ["DRAFT", "ISSUED", "CANCELLED", "DISCARDED"] }).notNull().default("DRAFT"),
   partyType: partyEnum("party_type").notNull(),
   partyId: uuid("party_id").notNull(),

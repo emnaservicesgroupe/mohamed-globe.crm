@@ -41,6 +41,29 @@ The Super Admin can change the permissions of one person in **Staff**. The serve
 - Without a price the screen says "Price not set – needs manager". It never shows zero or free.
 - A confirmed payment or an issued invoice cannot be edited or deleted. Use a reversal, refund or credit note.
 
+### Money in the candidate form
+
+- When a candidate is added, the first application, its fee and the money received now can be entered in the same form. All of it is saved together, or nothing is saved.
+- The fee comes from the price list. Only the manager can write a different total, with a reason.
+- The remaining balance is always calculated from the recorded payments. It cannot be typed.
+- Editing a candidate never changes money. Later payments are added in the candidate's financial history.
+- Staff without a money right see no amounts.
+
+### Advances
+
+- An advance is money received or paid before it is used. It is in the cash, but it is not profit.
+- A candidate, an employer, an agency or a recruitment company can give us one. We can also pay one to a recruitment company.
+- **For one named candidate:** it first pays what that company owes for this person, then what the person owes. The rest waits for this person and is used by itself when an application opens. It never pays for somebody else.
+- **General:** it waits on the company's account until Accounting or the manager chooses which amount it pays.
+- Only the unused part can be given back.
+- A refund goes to the one who paid, and never more than that one paid.
+
+### Installments
+
+- Any open amount can be divided into dated parts. Accounting and the manager may do this. The parts must add up to the agreed amount, so the price never changes.
+- Money pays the oldest part first. A part after its date is "Late".
+- After a price correction the plan is fitted by itself. Old plans stay in the history.
+
 ## Guides
 
 - [Backup and recovery](docs/BACKUP.md)

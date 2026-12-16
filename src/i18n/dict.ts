@@ -177,6 +177,129 @@ Method|الطريقة|Mode de paiement|Mënyra
 Amount|المبلغ|Montant|Shuma
 Received|المستلم|Reçu|Marrë
 Type the complete passport number|اكتب رقم جواز السفر كاملاً|Saisissez le numéro de passeport complet|Shkruani numrin e plotë të pasaportës
+Advance from a company|دفعة مقدمة من شركة|Avance d'une société|Paradhënie nga një kompani
+A company pays for|شركة تدفع عن|Une société paie pour|Një kompani paguan për
+Installments|الأقساط|Échéances|Këstet
+Advance, not used yet|دفعة مقدمة لم تُستخدم بعد|Avance pas encore utilisée|Paradhënie ende e papërdorur
+Advances not used yet|دفعات مقدمة لم تُستخدم بعد|Avances pas encore utilisées|Paradhënie ende të papërdorura
+No advances are waiting.|لا توجد دفعات مقدمة معلقة.|Aucune avance en attente.|Nuk ka paradhënie në pritje.
+An advance is real money in the cash, but not profit until it is used.|الدفعة المقدمة مال حقيقي في الصندوق، لكنها ليست ربحاً حتى تُستخدم.|Une avance est de l'argent réel en caisse, mais pas un bénéfice tant qu'elle n'est pas utilisée.|Paradhënia është para reale në arkë, por jo fitim derisa të përdoret.
+Installments: late and next 30 days|الأقساط: المتأخرة والقادمة خلال 30 يوماً|Échéances : en retard et 30 prochains jours|Këstet: të vonuara dhe 30 ditët e ardhshme
+To come|قادم|À venir|Në vijim
+No installments are due.|لا توجد أقساط مستحقة.|Aucune échéance due.|Nuk ka këste për t'u paguar.
+An unused advance that was given back.|دفعة مقدمة غير مستخدمة تمت إعادتها.|Une avance non utilisée qui a été rendue.|Një paradhënie e papërdorur që u kthye.
+Nothing yet: the whole amount is an advance.|لا شيء بعد: المبلغ كله دفعة مقدمة.|Rien pour l'instant : le montant entier est une avance.|Ende asgjë: e gjithë shuma është paradhënie.
+For candidate|للمرشح|Pour le candidat|Për kandidatin
+Given back|تمت الإعادة|Rendu|E kthyer
+Give the advance back|إعادة الدفعة المقدمة|Rendre l'avance|Kthe paradhënien
+We got the advance back|استرجعنا الدفعة المقدمة|L'avance nous a été rendue|Na u kthye paradhënia
+Use the advance for|استخدام الدفعة المقدمة لـ|Utiliser l'avance pour|Përdor paradhënien për
+Not used|غير مستخدم|Non utilisé|E papërdorur
+Receive an advance|استلام دفعة مقدمة|Recevoir une avance|Merr një paradhënie
+Advance received, not used|دفعة مقدمة مستلمة غير مستخدمة|Avance reçue, non utilisée|Paradhënie e marrë, e papërdorur
+Advance paid, not used|دفعة مقدمة مدفوعة غير مستخدمة|Avance versée, non utilisée|Paradhënie e paguar, e papërdorur
+Used|مستخدم|Utilisé|E përdorur
+General|عام|Générale|E përgjithshme
+Use or give back|استخدام أو إعادة|Utiliser ou rendre|Përdor ose kthe
+Every installment must be above zero|يجب أن يكون كل قسط أكبر من صفر|Chaque échéance doit être supérieure à zéro|Çdo këst duhet të jetë mbi zero
+Paid for you by a company|دفعته عنك شركة|Payé pour vous par une société|E paguar për ju nga një kompani
+Only an open amount can be divided|يمكن تقسيم المبلغ المفتوح فقط|Seul un montant ouvert peut être divisé|Vetëm një shumë e hapur mund të ndahet
+A plan has at most 60 installments|الخطة تحتوي على 60 قسطاً كحد أقصى|Un échéancier compte 60 échéances au maximum|Një plan ka më së shumti 60 këste
+Every installment needs a date|كل قسط يحتاج إلى تاريخ|Chaque échéance a besoin d'une date|Çdo këst ka nevojë për një datë
+The installments add up to {sum}, but the amount is {total}|مجموع الأقساط {sum}، لكن المبلغ هو {total}|Le total des échéances est {sum}, mais le montant est {total}|Këstet bëjnë gjithsej {sum}, por shuma është {total}
+Choose the name|اختر الاسم|Choisissez le nom|Zgjidhni emrin
+Only a company can pay for a candidate|الشركة فقط يمكنها الدفع عن مرشح|Seule une société peut payer pour un candidat|Vetëm një kompani mund të paguajë për një kandidat
+Only {max} of this advance is not used|المتبقي غير المستخدم من هذه الدفعة هو {max} فقط|Seuls {max} de cette avance ne sont pas utilisés|Vetëm {max} e kësaj paradhënieje është e papërdorur
+Late, and due until|المتأخر والمستحق حتى|En retard, et dû jusqu'au|Të vonuara dhe me afat deri më
+Agreed advance|الدفعة المقدمة المتفق عليها|Avance convenue|Paradhënia e rënë dakord
+Not complete yet|لم تكتمل بعد|Pas encore complète|Ende jo e plotë
+No one: a general advance or payment|لا أحد: دفعة مقدمة أو دفعة عامة|Personne : avance ou paiement général|Askush: paradhënie ose pagesë e përgjithshme
+The money then pays only this candidate's amounts. The rest waits for this candidate.|عندها يسدد المال مبالغ هذا المرشح فقط، والباقي ينتظر لهذا المرشح.|L'argent ne paie alors que les montants de ce candidat. Le reste attend pour ce candidat.|Paratë paguajnë vetëm shumat e këtij kandidati. Pjesa tjetër pret për këtë kandidat.
+Keep the rest as an advance|احتفظ بالباقي كدفعة مقدمة|Garder le reste comme avance|Mbaje pjesën tjetër si paradhënie
+Give the money back to|إعادة المال إلى|Rendre l'argent à|Ktheja paratë
+The advance must be smaller than the amount|يجب أن تكون الدفعة المقدمة أصغر من المبلغ|L'avance doit être inférieure au montant|Paradhënia duhet të jetë më e vogël se shuma
+Choose how many installments and the first date|اختر عدد الأقساط وتاريخ القسط الأول|Choisissez le nombre d'échéances et la première date|Zgjidhni sa këste dhe datën e parë
+Choose fewer installments|اختر عدد أقساط أقل|Choisissez moins d'échéances|Zgjidhni më pak këste
+Advance now|الدفعة المقدمة الآن|Avance maintenant|Paradhënia tani
+Number of installments|عدد الأقساط|Nombre d'échéances|Numri i kësteve
+First installment on|تاريخ القسط الأول|Première échéance le|Kësti i parë më
+Then every|ثم كل|Puis chaque|Pastaj çdo
+Two weeks|أسبوعين|Deux semaines|Dy javë
+Week|أسبوع|Semaine|Javë
+Divide the amount|قسّم المبلغ|Diviser le montant|Ndaje shumën
+Add a row|أضف سطراً|Ajouter une ligne|Shto një rresht
+Difference|الفرق|Différence|Diferenca
+Money already received counts for the first installments. The agreed price does not change.|المال المستلم سابقاً يُحسب للأقساط الأولى. السعر المتفق عليه لا يتغير.|L'argent déjà reçu compte pour les premières échéances. Le prix convenu ne change pas.|Paratë e marra tashmë llogariten për këstet e para. Çmimi i rënë dakord nuk ndryshon.
+Save the installments|حفظ الأقساط|Enregistrer les échéances|Ruaj këstet
+Remove the installment plan?|هل تريد حذف خطة الأقساط؟|Supprimer l'échéancier ?|Të hiqet plani i kësteve?
+Remove the plan|حذف الخطة|Supprimer l'échéancier|Hiqe planin
+Advances received, not used|دفعات مقدمة مستلمة غير مستخدمة|Avances reçues, non utilisées|Paradhënie të marra, të papërdorura
+Advances paid, not used|دفعات مقدمة مدفوعة غير مستخدمة|Avances versées, non utilisées|Paradhënie të paguara, të papërdorura
+Installments late|أقساط متأخرة|Échéances en retard|Këste të vonuara
+Installments in the next 30 days|الأقساط خلال 30 يوماً القادمة|Échéances des 30 prochains jours|Këstet në 30 ditët e ardhshme
+Installments we must pay (30 days)|أقساط يجب أن ندفعها (30 يوماً)|Échéances à payer par nous (30 jours)|Këste që duhet t'i paguajmë (30 ditë)
+A part of this advance was given back. It cannot be used or reversed|تمت إعادة جزء من هذه الدفعة المقدمة. لا يمكن استخدامها أو عكسها|Une partie de cette avance a été rendue. Elle ne peut être ni utilisée ni annulée|Një pjesë e kësaj paradhënieje u kthye. Nuk mund të përdoret ose të anulohet
+An installment plan is never edited. Make a new one|خطة الأقساط لا تُعدّل أبداً. أنشئ خطة جديدة|Un échéancier n'est jamais modifié. Créez-en un nouveau|Plani i kësteve nuk ndryshohet kurrë. Bëni një të ri
+Accounts of everyone|حسابات الجميع|Comptes de tous|Llogaritë e të gjithëve
+Installments to collect and pay|أقساط للتحصيل والدفع|Échéances à encaisser et à payer|Këste për t'u arkëtuar dhe paguar
+Agreed (to us)|المتفق عليه (لنا)|Convenu (pour nous)|E rënë dakord (për ne)
+Agreed (by us)|المتفق عليه (علينا)|Convenu (à notre charge)|E rënë dakord (nga ne)
+Installment|القسط|Échéance|Kësti
+Candidate financial information|المعلومات المالية للمرشح|Informations financières du candidat|Informacioni financiar i kandidatit
+Add new payment|إضافة دفعة جديدة|Ajouter un paiement|Shto një pagesë të re
+Saving this form never changes money. Payments are added in the financial history.|حفظ هذا النموذج لا يغيّر الأموال أبداً. تُضاف الدفعات في السجل المالي.|Enregistrer ce formulaire ne modifie jamais l'argent. Les paiements s'ajoutent dans l'historique financier.|Ruajtja e këtij formulari nuk ndryshon kurrë paratë. Pagesat shtohen te historiku financiar.
+Financial history|السجل المالي|Historique financier|Historiku financiar
+Financial summary|الملخص المالي|Résumé financier|Përmbledhja financiare
+Advance invoice|فاتورة دفعة مقدمة|Facture d'acompte|Faturë paradhënieje
+Recorded by|سجّلها|Enregistré par|Regjistruar nga
+Further payment|دفعة إضافية|Paiement complémentaire|Pagesë e mëtejshme
+Of which advances|منها دفعات مقدمة|Dont acomptes|Nga të cilat paradhënie
+Part of Received, not added to it|جزء من المستلم، لا يُضاف إليه|Inclus dans Reçu, pas ajouté|Pjesë e të marrave, nuk u shtohet
+Revenue reports|تقارير الإيرادات|Rapports de revenus|Raportet e të ardhurave
+Only advances|الدفعات المقدمة فقط|Seulement les acomptes|Vetëm paradhëniet
+The advance cannot be more than the total|لا يمكن أن تكون الدفعة المقدمة أكبر من المجموع|L'acompte ne peut pas dépasser le total|Paradhënia nuk mund të jetë më e madhe se totali
+This amount already has a full invoice|لهذا المبلغ فاتورة كاملة بالفعل|Ce montant a déjà une facture complète|Kjo shumë ka tashmë një faturë të plotë
+Advance invoices would be more than the agreed amount. Already asked: {asked}|ستتجاوز فواتير الدفعات المقدمة المبلغ المتفق عليه. المطلوب سابقاً: {asked}|Les factures d'acompte dépasseraient le montant convenu. Déjà demandé : {asked}|Faturat e paradhënies do të kalonin shumën e rënë dakord. Kërkuar tashmë: {asked}
+An advance invoice is cancelled, not credited|فاتورة الدفعة المقدمة تُلغى ولا يُصدر لها إشعار دائن|Une facture d'acompte s'annule, elle ne reçoit pas d'avoir|Një faturë paradhënieje anulohet, nuk kreditohet
+Agreed price|السعر المتفق عليه|Prix convenu|Çmimi i rënë dakord
+Paid so far|المدفوع حتى الآن|Payé jusqu'ici|Paguar deri tani
+Optional. It opens the first application and records the money received now. Later payments are added in the candidate's financial history.|اختياري. يفتح ملف التقديم الأول ويسجل المال المستلم الآن. تُضاف الدفعات اللاحقة في السجل المالي للمرشح.|Facultatif. Ouvre la première candidature et enregistre l'argent reçu maintenant. Les paiements suivants s'ajoutent dans l'historique financier du candidat.|Opsionale. Hap aplikimin e parë dhe regjistron paratë e marra tani. Pagesat e mëvonshme shtohen te historiku financiar i kandidatit.
+No application yet|لا يوجد ملف تقديم بعد|Pas encore de candidature|Ende pa aplikim
+Total fee|الرسوم الإجمالية|Frais totaux|Tarifa totale
+Price not set – needs manager|السعر غير محدد – يحتاج إلى المدير|Prix non défini – le responsable doit le fixer|Çmimi nuk është vendosur – duhet menaxheri
+From the price list, unless you write a different total below.|من قائمة الأسعار، إلا إذا كتبت مجموعاً مختلفاً أدناه.|De la liste des prix, sauf si vous écrivez un autre total ci-dessous.|Nga lista e çmimeve, përveç nëse shkruani një total tjetër më poshtë.
+From the price list. Only the manager changes prices.|من قائمة الأسعار. المدير وحده يغيّر الأسعار.|De la liste des prix. Seul le responsable change les prix.|Nga lista e çmimeve. Vetëm menaxheri i ndryshon çmimet.
+Different total for this candidate|مجموع مختلف لهذا المرشح|Autre total pour ce candidat|Total tjetër për këtë kandidat
+Why is the price different?|لماذا السعر مختلف؟|Pourquoi le prix est-il différent ?|Pse është çmimi ndryshe?
+Money was received now|تم استلام مال الآن|De l'argent a été reçu maintenant|U morën para tani
+Amount received|المبلغ المستلم|Montant reçu|Shuma e marrë
+There is no cash box or bank account in {currency}|لا يوجد صندوق نقدي أو حساب بنكي بعملة {currency}|Il n'y a pas de caisse ni de compte bancaire en {currency}|Nuk ka arkë ose llogari bankare në {currency}
+Payment date|تاريخ الدفع|Date du paiement|Data e pagesës
+Payment method|طريقة الدفع|Mode de paiement|Mënyra e pagesës
+Payment notes|ملاحظات الدفع|Notes du paiement|Shënime për pagesën
+This payment is the advance|هذه الدفعة هي الدفعة المقدمة|Ce paiement est l'acompte|Kjo pagesë është paradhënia
+The payment waits until accounting confirms it. Until then the balance does not change.|تنتظر الدفعة حتى تؤكدها المحاسبة. حتى ذلك الحين لا يتغير الرصيد.|Le paiement attend la confirmation de la comptabilité. D'ici là, le solde ne change pas.|Pagesa pret derisa ta konfirmojë kontabiliteti. Deri atëherë balanca nuk ndryshon.
+Received now (advance)|المستلم الآن (دفعة مقدمة)|Reçu maintenant (acompte)|Marrë tani (paradhënie)
+Received now|المستلم الآن|Reçu maintenant|Marrë tani
+The rest stays as an advance for this candidate.|يبقى الباقي دفعة مقدمة لهذا المرشح.|Le reste reste comme avance pour ce candidat.|Pjesa tjetër mbetet paradhënie për këtë kandidat.
+The balance is calculated by the CRM from the recorded payments. It cannot be typed.|يحسب النظام الرصيد من الدفعات المسجلة. لا يمكن كتابته يدوياً.|Le solde est calculé par le CRM à partir des paiements enregistrés. Il ne peut pas être saisi.|Balanca llogaritet nga CRM nga pagesat e regjistruara. Nuk mund të shkruhet.
+No agreed amount yet.|لا يوجد مبلغ متفق عليه بعد.|Pas encore de montant convenu.|Ende asnjë shumë e rënë dakord.
+Paid more than agreed|دُفع أكثر من المتفق عليه|Payé plus que convenu|Paguar më shumë se sa u ra dakord
+Only a label for the reports. The money counts once.|مجرد تصنيف للتقارير. يُحسب المال مرة واحدة.|Seulement une étiquette pour les rapports. L'argent compte une fois.|Vetëm një etiketë për raportet. Paratë llogariten një herë.
+It asks for a part of the agreed amount. The full invoice can still be made later.|تطلب جزءاً من المبلغ المتفق عليه. لا يزال من الممكن إصدار الفاتورة الكاملة لاحقاً.|Elle demande une partie du montant convenu. La facture complète peut encore être faite plus tard.|Kërkon një pjesë të shumës së rënë dakord. Fatura e plotë mund të bëhet edhe më vonë.
+Make the advance invoice|إنشاء فاتورة الدفعة المقدمة|Créer la facture d'acompte|Krijo faturën e paradhënies
+Money received per employee|المال المستلم لكل موظف|Argent reçu par employé|Para të marra për çdo punonjës
+Profit by service|الربح حسب الخدمة|Bénéfice par service|Fitimi sipas shërbimit
+Revenue by month|الإيرادات حسب الشهر|Revenus par mois|Të ardhurat sipas muajit
+Revenue by year|الإيرادات حسب السنة|Revenus par année|Të ardhurat sipas vitit
+Year|السنة|Année|Viti
+Fees that became due|الرسوم التي أصبحت مستحقة|Frais devenus exigibles|Tarifa që u bënë të detyrueshme
+Total agreed|المجموع المتفق عليه|Total convenu|Totali i rënë dakord
+Total paid|إجمالي المدفوع|Total payé|Totali i paguar
+Of which advance|منها دفعة مقدمة|Dont acompte|Nga e cila paradhënie
+Of which further payments|منها دفعات إضافية|Dont paiements complémentaires|Nga të cilat pagesa të mëtejshme
+Change the logo|تغيير الشعار|Changer le logo|Ndrysho logon
+Add the logo|إضافة الشعار|Ajouter le logo|Shto logon
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

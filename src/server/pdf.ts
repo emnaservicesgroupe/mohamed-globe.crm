@@ -71,7 +71,7 @@ function grid(doc: Doc, cols: { h: string; w: number; num?: boolean }[], rows: (
   return y;
 }
 export async function invoicePdf(c: Ctx, id: string, t: T) {
-  const d = await invoiceDetail(c, id), i = d.invoice, sn = d.snapshot, cn = i.type === "CREDIT_NOTE", title = t(cn ? "Credit note" : "Invoice");
+  const d = await invoiceDetail(c, id), i = d.invoice, sn = d.snapshot, cn = i.type === "CREDIT_NOTE", title = t(cn ? "Credit note" : i.type === "ADVANCE" ? "Advance invoice" : "Invoice");
   const { doc, done, x } = await page(`${title} ${i.number ?? ""}`), W = doc.page.width - 80;
   doc.font("b").fontSize(10).fillColor(NAVY).text(sn.company.name, x, 68, { width: 290 });
   doc.font("r").fontSize(8).fillColor(MUTE).text([sn.company.address, [sn.company.phone, sn.company.email].filter(Boolean).join(" · "), sn.company.website, sn.company.taxId && `${t("Tax number")}: ${sn.company.taxId}`].filter(Boolean).join(" · "), x, doc.y + 2, { width: 300 });
@@ -84,6 +84,7 @@ export async function invoicePdf(c: Ctx, id: string, t: T) {
   const row = (k: string, v: string, strong = false) => { doc.font(strong ? "b" : "r").fontSize(strong ? 11 : 9).fillColor(NAVY).text(k, 300, y, { width: 130 }).text(v, 430, y, { width: W - 390, align: "right" }); y += strong ? 20 : 15; };
   row(t("Total"), fmt(d.total, i.currency), true);
   if (!cn) { if (Number(d.credited)) row(t("Credit notes"), `- ${fmt(d.credited, i.currency)}`); row(t("Received"), fmt(d.received, i.currency)); row(t("Balance"), fmt(d.balance, i.currency), true); }
+  if (i.type === "ADVANCE") { y += 4; row(t("Agreed price"), fmt(d.agreed.total, i.currency)); row(t("Paid so far"), fmt(d.agreed.settled, i.currency)); row(t("Still to pay"), fmt(d.agreed.balance, i.currency)); }
   if (sn.tax) { doc.font("r").fontSize(8).fillColor(MUTE).text(t("{tax} {rate}% is included in the total", { tax: sn.tax.label, rate: sn.tax.rate }), 40, y, { width: 260 }); }
   if (i.notes) { doc.font("r").fontSize(9).fillColor("#14253A").text(i.notes, 40, y + 16, { width: W }); }
   if (i.status === "CANCELLED" || i.status === "DRAFT") { doc.save().rotate(-30, { origin: [300, 420] }).font("b").fontSize(60).fillColor(i.status === "DRAFT" ? MUTE : "#B42318").opacity(0.18).text(t(L.INV_STATUS[i.status]).toUpperCase(), 90, 390, { width: 430, align: "center" }).restore(); doc.opacity(1); }
@@ -101,8 +102,9 @@ export async function receiptPdf(c: Ctx, id: string, t: T) {
   let y = 214;
   // A cost document never shows other people's balances, and an unconfirmed payment is never called a receipt.
   if (d.parts.length) y = grid(doc, [{ h: t("For"), w: W - 250 }, { h: t("Candidate"), w: 140 }, { h: t("Amount"), w: 110, num: true }], d.parts.map((l) => [l.description, [l.candidate, l.candidateRef].filter(Boolean).join("\n"), fmt(l.amount, p.currency)]), y) + 10;
-  if (Number(d.unallocated)) { doc.font("r").fontSize(9).fillColor(NAVY).text(`${t("Kept as credit")}: ${fmt(d.unallocated, p.currency)}`, 40, y); y = doc.y + 6; }
-  if (p.direction === "IN" && d.parts.length) { doc.font("b").fontSize(10).fillColor(NAVY).text(`${t("Remaining balance")}: ${fmt(add(...d.parts.map((l) => l.balance)), p.currency)}`, 40, y); y = doc.y + 6; }
+  if (Number(d.unallocated)) { doc.font("r").fontSize(9).fillColor(NAVY).text(`${t("Advance, not used yet")}: ${fmt(d.unallocated, p.currency)}${d.forCandidate ? ` · ${t("For candidate")}: ${d.forCandidate}` : ""}`, 40, y); y = doc.y + 6; }
+  const own = d.parts.filter((l) => l.own); // a company that pays for a candidate does not see what that person still owes
+  if (p.direction === "IN" && own.length) { doc.font("b").fontSize(10).fillColor(NAVY).text(`${t("Remaining balance")}: ${fmt(add(...own.map((l) => l.balance)), p.currency)}`, 40, y); y = doc.y + 6; }
   if (p.status !== "CONFIRMED") { doc.font("b").fontSize(11).fillColor("#B42318").text(t(L.MONEY_STATUS[p.status]), 40, y + 4); y = doc.y; }
   doc.font("r").fontSize(8).fillColor(MUTE).text(`${t("Collected by")}: ${d.collectedBy}     ${t("Confirmed by")}: ${d.confirmedBy}`, 40, y + 14);
   doc.moveTo(40, y + 78).lineTo(200, y + 78).moveTo(350, y + 78).lineTo(510, y + 78).lineWidth(0.7).strokeColor(MUTE).stroke(); doc.text(t("Company signature"), 40, y + 82, { width: 160 }); doc.text(t("Customer signature"), 350, y + 82, { width: 160 });

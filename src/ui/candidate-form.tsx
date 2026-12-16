@@ -1,13 +1,16 @@
 "use client";
 import { useState } from "react";
+import { CURRENCIES, fmt, fromMilli, milli, parseAmount, type Currency } from "@/lib/money";
 import { candidateAction } from "@/app/actions";
 import { AVAIL, GENDER, LANGS, LEVEL, LOCALE_NAME, MARITAL, SOURCE } from "@/lib/labels";
 import { ActionForm, Check, F, Save, useLocale, useT, type Opt } from "./client";
 import { langName } from "./kit";
+import { useMethods } from "./money";
 
 export type FormLists = { countries: Opt[]; destinations: Opt[]; professions: Opt[]; departments: Opt[]; agencies: Opt[]; recruiters: Opt[]; staff: Opt[]; currencies: Opt[]; services?: (Opt & { country: string })[] };
 type V = Record<string, unknown>;
-export function CandidateForm({ v = {}, lists, professions = [], assign, agency }: { v?: V; lists: FormLists; professions?: string[]; assign: boolean; agency?: boolean }) {
+export type MoneyLists = { prices: Record<string, { mode: string; amount: string | null; currency: string; advance: string } | null>; accounts: (Opt & { currency: string })[]; apps: boolean; record: boolean; price: boolean; confirm: boolean; day: string };
+export function CandidateForm({ v = {}, lists, professions = [], assign, agency, money }: { v?: V; lists: FormLists; professions?: string[]; assign: boolean; agency?: boolean; money?: MoneyLists }) {
   const t = useT(), l = useLocale(), s = (k: string) => (v[k] === null || v[k] === undefined ? "" : String(v[k])), m = (x: Record<string, string>) => Object.entries(x).map(([a, b]) => ({ v: a, l: t(b) }));
   const [source, setSource] = useState(s("sourceType") || "DIRECT"), [langs, setLangs] = useState<{ code: string; level: string }[]>((v.languages as { code: string; level: string }[]) ?? []), [dest, setDest] = useState("");
   const Sec = ({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) => <details open={open} className="card"><summary className="mb-3 text-base font-semibold text-navy">{title}</summary><div className="grid-form">{children}</div></details>;
@@ -44,6 +47,7 @@ export function CandidateForm({ v = {}, lists, professions = [], assign, agency 
           <F name="departmentId" label={t("Department")} value={s("departmentId")} options={lists.departments} /><F name="assignedTo" label={t("Responsible employee")} value={s("assignedTo")} options={lists.staff} disabled={!assign} empty={t("Me")} />{!assign && s("assignedTo") && <input type="hidden" name="assignedTo" value={s("assignedTo")} />}<F name="preferredLocale" label={t("Language for messages")} value={s("preferredLocale") || "en"} required options={Object.entries(LOCALE_NAME).map(([a, b]) => ({ v: a, l: b }))} />
           <F name="notes" label={t("Internal notes")} value={s("notes")} rows={3} wide hint={t("Only employees see this")} />
         </> })}
+      {!s("id") && !agency && money && (money.apps || money.record) && <MoneySection lists={lists} money={money} />}
       <section className="card"><h2 className="mb-2">{t("Agreement of the candidate")}</h2>
         <Check name="shareConsent" label={t("Agrees that employers see the photo, videos and work profile")} on={v.shareConsent === true} hint={t("Without this the candidate cannot be put in an employer link")} />
         <Check name="emailConsent" label={t("Agrees to receive news and greetings by e-mail")} on={v.emailConsent === true} />
@@ -53,4 +57,39 @@ export function CandidateForm({ v = {}, lists, professions = [], assign, agency 
       <div className="sticky bottom-0 flex gap-2 border-t border-line bg-[#f5f8fc] py-3"><Save>{t(s("id") ? "Save changes" : agency ? "Send the candidate" : "Save the candidate")}</Save></div>
     </ActionForm>
   );
+}
+/** The first application with its price, and the money received now. Saved together with the candidate. */
+function MoneySection({ lists, money }: { lists: FormLists; money: MoneyLists }) {
+  const t = useT(), methods = useMethods(), [dest, setDest] = useState(""), [svc, setSvc] = useState(""), [own, setOwn] = useState(""), [ownAdv, setOwnAdv] = useState(""), [ownCur, setOwnCur] = useState("EUR");
+  const [got, setGot] = useState(false), [amt, setAmt] = useState(""), [method, setMethod] = useState("CASH"), [adv, setAdv] = useState(true);
+  const p = svc ? money.prices[svc] : undefined, special = money.price && !!dest && own.trim() !== "", cur = (special ? ownCur : p?.currency ?? ownCur) as Currency;
+  const num = (v: string) => { const x = parseAmount(v, cur); return x === null ? null : milli(x); };
+  const total = special ? num(own) : p ? (p.mode === "FREE" ? 0n : p.amount ? milli(p.amount) : null) : null, agreedAdv = special ? (ownAdv.trim() ? num(ownAdv) : 0n) : p ? milli(p.advance || "0") : null;
+  const now = got ? (amt.trim() ? num(amt) : 0n) : 0n, left = total !== null && now !== null ? total - now : null, show = (x: bigint | null) => (x === null ? "—" : fmt(fromMilli(x), cur));
+  const accounts = money.accounts.filter((a) => a.currency === cur), noPrice = !!svc && !special && (p === null || (p?.mode === "PAID" && !p.amount));
+  const row = (k: string, v: string, cls = "") => <div className={`flex justify-between gap-4 ${cls}`}><span>{k}</span><span className="num" dir="ltr">{v}</span></div>;
+  return <section className="card"><h2 className="mb-1">{t("Candidate financial information")}</h2><p className="hint mb-3">{t("Optional. It opens the first application and records the money received now. Later payments are added in the candidate's financial history.")}</p>
+    <div className="grid-form">
+      {money.apps && <><F name="destination" label={t("Destination")} options={lists.destinations} empty={t("No application yet")} onChange={(x) => { setDest(x); setSvc(""); }} /><F key={dest} name="serviceId" label={t("Service")} options={(lists.services ?? []).filter((x) => x.country === dest)} onChange={setSvc} />
+        <div><div className="label">{t("Total fee")}</div><div className="py-2 font-semibold">{noPrice ? <span className="text-amber-900">{t("Price not set – needs manager")}</span> : !svc && !special ? "—" : p?.mode === "FREE" && !special ? t("No charge") : show(total)}</div><p className="hint">{t(money.price ? "From the price list, unless you write a different total below." : "From the price list. Only the manager changes prices.")}</p></div>
+        {money.price && dest && <><div><label className="label" htmlFor="plan_amount">{t("Different total for this candidate")}</label><input id="plan_amount" name="plan_amount" className="input" inputMode="decimal" dir="ltr" value={own} onChange={(e) => setOwn(e.target.value)} /></div>
+          <div><label className="label" htmlFor="plan_advance">{t("Agreed advance")}</label><input id="plan_advance" name="plan_advance" className="input" inputMode="decimal" dir="ltr" value={ownAdv} onChange={(e) => setOwnAdv(e.target.value)} disabled={!special} /></div>
+          <div><label className="label" htmlFor="plan_currency">{t("Currency")}</label><select id="plan_currency" name="plan_currency" className="input" value={ownCur} onChange={(e) => setOwnCur(e.target.value)} disabled={!special}>{CURRENCIES.map((x) => <option key={x}>{x}</option>)}</select></div>
+          {special && <F name="planReason" label={t("Why is the price different?")} required wide />}</>}</>}
+      <div className="col-span-full"><label className="flex items-center gap-2"><input type="checkbox" name="received" value="1" checked={got} onChange={(e) => setGot(e.target.checked)} className="accent-navy" />{t("Money was received now")}</label></div>
+      {got && <>
+        <div><label className="label" htmlFor="pay_amount">{t("Amount received")} ({cur})</label><input id="pay_amount" name="amount" className="input" inputMode="decimal" dir="ltr" required value={amt} onChange={(e) => setAmt(e.target.value)} /></div>
+        <div><label className="label" htmlFor="pay_account">{t("Cash box or bank account")}</label><select id="pay_account" name="accountId" className="input" required>{accounts.map((a) => <option key={a.v} value={a.v}>{a.l}</option>)}</select>{!accounts.length && <p className="text-xs text-red-700">{t("There is no cash box or bank account in {currency}", { currency: cur })}</p>}</div>
+        <div><label className="label" htmlFor="pay_day">{t("Payment date")}</label><input id="pay_day" name="paidOn" type="date" className="input" defaultValue={money.day} max={money.day} required /></div>
+        <div><label className="label" htmlFor="pay_method">{t("Payment method")}</label><select id="pay_method" name="method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}>{methods.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}</select></div>
+        <F name="bankRef" label={t("Bank reference")} required={method === "BANK_TRANSFER"} /><F name="note" label={t("Payment notes")} />
+        <div className="col-span-full"><label className="flex items-center gap-2"><input type="checkbox" name="isAdvance" value="1" checked={adv} onChange={(e) => setAdv(e.target.checked)} className="accent-navy" />{t("This payment is the advance")}</label>{money.confirm ? <label className="mt-1 flex items-center gap-2"><input type="checkbox" name="confirmNow" value="1" defaultChecked className="accent-navy" />{t("I checked the money: confirm it now")}</label> : <p className="hint">{t("The payment waits until accounting confirms it. Until then the balance does not change.")}</p>}</div>
+      </>}
+      <div className="col-span-full max-w-md rounded-md bg-sky p-3" aria-live="polite">
+        {row(t("Total fee"), show(total))}{row(t("Agreed advance"), show(agreedAdv), "text-mute")}{row(got && adv ? t("Received now (advance)") : t("Received now"), show(now))}{row(t("Remaining balance"), left !== null && left < 0n ? show(0n) : show(left), "mt-1 border-t border-line pt-1 font-semibold")}
+        {left !== null && left < 0n && <p className="mt-1 text-xs">{t("The rest stays as an advance for this candidate.")}</p>}
+        <p className="mt-1 text-xs text-mute">{t("The balance is calculated by the CRM from the recorded payments. It cannot be typed.")}</p>
+      </div>
+    </div>
+  </section>;
 }

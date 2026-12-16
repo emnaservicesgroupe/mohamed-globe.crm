@@ -144,6 +144,7 @@ export const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0
 const DB_ERRORS: [RegExp, string][] = [
   [/PAYMENT_LOCKED/, "A payment is never edited. Reverse it and enter it again"], [/PAYMENT_STATUS/, "This payment was already handled"],
   [/OVER_ALLOCATED/, "The distribution is larger than the payment"], [/CURRENCY_MISMATCH/, "The currencies are different"],
+  [/ADVANCE_RETURNED/, "A part of this advance was given back. It cannot be used or reversed"], [/ADVANCE_CLOSED/, "Only a confirmed payment can be distributed"], [/PLAN_LOCKED/, "An installment plan is never edited. Make a new one"],
   [/PARTY_MISMATCH/, "The payment belongs to someone else"], [/AMOUNT_BELOW_ZERO/, "The corrected amount cannot be below zero"],
   [/INVOICE_LOCKED/, "An issued invoice is never edited. Cancel it or issue a credit note"], [/AGREED_PRICE_LOCKED/, "An agreed price is never edited. Add a correction with a reason"],
   [/PRICE_HISTORY_LOCKED/, "An old price is never edited. Add a new price"], [/OBLIGATION_CANCELLED/, "This amount was already cancelled"], [/candidates_passport_uq/, "This passport number already belongs to another candidate"],

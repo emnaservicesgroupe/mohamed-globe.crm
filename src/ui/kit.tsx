@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { T, Locale } from "@/i18n/core";
 import { PAY_STATUS, TONE, type Tone } from "@/lib/labels";
-import { fmt } from "@/lib/money";
+import { fmt, sub } from "@/lib/money";
 
 const tones: Record<Tone, string> = { green: "bg-green-50 text-green-800 ring-green-200", blue: "bg-blue-50 text-blue-800 ring-blue-200", amber: "bg-amber-50 text-amber-900 ring-amber-200", red: "bg-red-50 text-red-800 ring-red-200", grey: "bg-slate-100 text-slate-700 ring-slate-200", gold: "bg-[#fbf5e8] text-golddark ring-[#e8d5a8]" };
 export function Badge({ tone = "grey", children }: { tone?: Tone; children: ReactNode }) { return <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${tones[tone]}`}>{children}</span>; }
@@ -46,3 +46,35 @@ export function Pager({ page, pages, total, href, t }: { page: number; pages: nu
 export type SP = Record<string, string | string[] | undefined>;
 export const str = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 export const query = (sp: SP, change: Record<string, string | number | undefined>) => { const q = new URLSearchParams(); for (const [k, v] of Object.entries({ ...sp, ...change })) { const x = Array.isArray(v) ? v[0] : v; if (x !== undefined && x !== "") q.set(k, String(x)); } return `?${q}`; };
+type Part = { id: string; no: number; count: number; due_on: string; amount: string; paid: string; remaining: string; currency: string };
+/** The parts of one amount, with what is paid, late or still to come. */
+export function Plan({ list, t, l, now }: { list: Part[]; t: T; l: Locale; now: string }) {
+  if (!list.length) return null;
+  return <div className="mt-1"><div className="text-xs font-semibold text-mute">{t("Installments")}</div><ul className="mt-1 flex flex-wrap gap-1.5">{list.map((x) => { const done = Number(x.remaining) === 0, late = !done && x.due_on < now; return <li key={x.id} className={`rounded border px-2 py-1 text-xs ${done ? "border-green-200 bg-green-50" : late ? "border-red-200 bg-red-50" : "border-line bg-white"}`}><span className="num text-mute">{x.no}/{x.count}</span> {day(x.due_on, l)} · <Money v={x.amount} c={x.currency} /><span className={`block ${done ? "text-green-800" : late ? "font-semibold text-red-700" : "text-mute"}`}>{done ? t("Paid in full") : <>{t(late ? "Late" : "To come")}{Number(x.paid) > 0 && <> · {t("Balance")}: <Money v={x.remaining} c={x.currency} /></>}</>}</span></li>; })}</ul></div>;
+}
+/** How much of the agreed advance has arrived. */
+export function AdvanceLine({ due, settled, c, t, out }: { due: string; settled: string; c: string; t: T; out?: boolean }) {
+  if (!Number(due)) return null;
+  const got = Number(settled) >= Number(due);
+  return <div className={`text-xs ${got ? "text-green-800" : "text-amber-900"}`}>{t("Agreed advance")}: <Money v={due} c={c} /> · {t(got ? (out ? "Paid" : "Received") : "Not complete yet")}</div>;
+}
+type Sum = { currency: string; agreed: string; paid: string; advance: string; pending: string; balance: string };
+/** Agreed, paid (advance and the rest), waiting and remaining, per currency. Computed from the recorded payments, never typed in. */
+export function MoneySummary({ rows, t }: { rows: Sum[]; t: T }) {
+  if (!rows.length) return <p className="text-mute">{t("No agreed amount yet.")}</p>;
+  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rows.map((r) => {
+    const rest = sub(r.paid, r.advance), full = Number(r.balance) <= 0, line = (k: string, v: string, cls = "") => <div className={`flex justify-between gap-3 ${cls}`}><span>{t(k)}</span><Money v={v} c={r.currency} /></div>;
+    return <div key={r.currency} className="rounded-md border border-line p-3">
+      <div className="mb-2 flex items-center justify-between"><b className="num">{r.currency}</b><span className={`rounded px-2 py-0.5 text-xs font-medium ${full ? "bg-green-50 text-green-800" : Number(r.paid) > 0 ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800"}`}>{t(full ? "Paid in full" : Number(r.paid) > 0 ? "Partially paid" : "Unpaid")}</span></div>
+      {line("Total agreed", r.agreed, "font-medium")}{line("Total paid", r.paid)}{line("Of which advance", r.advance, "ps-3 text-xs text-mute")}{line("Of which further payments", Number(rest) > 0 ? rest : "0", "ps-3 text-xs text-mute")}
+      {Number(r.pending) > 0 && line("Waiting for confirmation", r.pending, "text-amber-900")}
+      {line("Remaining balance", Number(r.balance) > 0 ? r.balance : "0", "mt-1 border-t border-line pt-1 text-base font-semibold")}
+      {Number(r.balance) < 0 && <p className="text-xs text-mute">{t("Paid more than agreed")}: <Money v={sub("0", r.balance)} c={r.currency} /></p>}
+    </div>;
+  })}</div>;
+}
+/** A company with its logo and name. A link only for people who may open the company. */
+export function Firm({ name, logo, href, label, size = 28 }: { name: string; logo?: string | null; href?: string | null; label?: string; size?: number }) {
+  const body = <><Logo doc={logo} name={name} size={size} /><span className="min-w-0"><span className={href ? "link block" : "block"} dir="auto">{name}</span>{label && <span className="block text-xs text-mute">{label}</span>}</span></>;
+  return href ? <Link href={href} className="inline-flex items-center gap-2">{body}</Link> : <span className="inline-flex items-center gap-2">{body}</span>;
+}

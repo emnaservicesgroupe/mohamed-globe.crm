@@ -11,6 +11,8 @@ export class Form {
   n(k: string) { return this.s(k) || null; }
   b(k: string) { return this.fd.get(k) === "1"; }
   list(k: string) { return this.fd.getAll(k).filter((x): x is string => typeof x === "string" && !!x); }
+  /** Every value in order, empty ones too, for rows that belong together. */
+  all(k: string) { return this.fd.getAll(k).map((x) => (typeof x === "string" ? x.trim() : "")); }
   csv(k: string) { return this.s(k).split(/[,،;\n]/).map((x) => x.trim()).filter(Boolean); }
   cur(k = "currency") { return this.s(k) as Currency; }
   amount(k: string, cur: Currency, optional?: false): string;

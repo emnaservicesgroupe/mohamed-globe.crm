@@ -392,6 +392,298 @@ Send the e-mail|أرسل البريد|Envoyer l'e-mail|Dërgo e-mailin
 Prepare the WhatsApp message|جهّز رسالة واتساب|Préparer le message WhatsApp|Përgatit mesazhin në WhatsApp
 Choose at least one document|اختر مستنداً واحداً على الأقل|Choisissez au moins un document|Zgjidhni të paktën një dokument
 
+The candidate owes nothing now.|المرشح لا يدين بشيء الآن.|Le candidat ne doit rien pour le moment.|Kandidati nuk detyrohet asgjë tani.
+Still owed for this candidate|ما زال مستحقاً عن هذا المرشح|Encore dû pour ce candidat|Ende i detyruar për këtë kandidat
+Money from the agency or the employer: use “Advance from a company”.|المال من الوكالة أو صاحب العمل: استعمل «دفعة مقدمة من شركة».|L'argent de l'agence ou de l'employeur : utilisez « Avance d'une société ».|Paratë nga agjencia ose punëdhënësi: përdorni «Paradhënie nga një kompani».
+Not used yet: nothing is owed by this payer|لم يُستعمل بعد: لا شيء مستحق على هذا الدافع|Pas encore utilisé : ce payeur ne doit rien|Ende e papërdorur: ky pagues nuk detyrohet asgjë
+Divide the amount first: choose the number of installments and the first date|قسّم المبلغ أولاً: اختر عدد الأقساط وتاريخ القسط الأول|Divisez d'abord le montant : choisissez le nombre d'échéances et la première date|Ndani shumën së pari: zgjidhni numrin e kësteve dhe datën e parë
+
+Add payment / installment|إضافة دفعة / قسط|Ajouter un paiement / une échéance|Shto pagesë / këst
+Add additional amount|إضافة مبلغ إضافي|Ajouter un montant supplémentaire|Shto shumë shtesë
+Additional amount|مبلغ إضافي|Montant supplémentaire|Shumë shtesë
+Taken back|تم إلغاؤه|Annulé|E tërhequr
+Invoice the additional amount|فوترة المبلغ الإضافي|Facturer le montant supplémentaire|Fatura për shumën shtesë
+Financial transaction history|سجل المعاملات المالية|Historique des opérations financières|Historiku i veprimeve financiare
+Added to the amount owed|أضيف إلى المبلغ المستحق|Ajouté au montant dû|Shtuar te shuma e detyruar
+Why is this additional amount taken back?|لماذا يُلغى هذا المبلغ الإضافي؟|Pourquoi ce montant supplémentaire est-il annulé ?|Pse tërhiqet kjo shumë shtesë?
+Take back|إلغاء|Annuler|Tërhiq
+No financial records yet.|لا توجد سجلات مالية بعد.|Aucune opération financière pour le moment.|Ende nuk ka veprime financiare.
+Additional amounts raise what is owed. Payments lower the balance once they are confirmed. Nothing here is ever deleted: a mistake is taken back with a new dated line.|المبالغ الإضافية ترفع المبلغ المستحق. الدفعات تخفض الرصيد بعد تأكيدها. لا يُحذف شيء هنا أبداً: الخطأ يُلغى بسطر جديد مؤرخ.|Les montants supplémentaires augmentent le montant dû. Les paiements réduisent le solde une fois confirmés. Rien n'est jamais supprimé ici : une erreur est annulée par une nouvelle ligne datée.|Shumat shtesë rrisin shumën e detyruar. Pagesat ulin bilancin pasi konfirmohen. Asgjë nuk fshihet këtu: një gabim tërhiqet me një rresht të ri me datë.
+Account statement|كشف الحساب|Relevé de compte|Pasqyra e llogarisë
+Additional amount taken back|إلغاء مبلغ إضافي|Montant supplémentaire annulé|Shumë shtesë e tërhequr
+Additional payment|دفعة إضافية|Paiement supplémentaire|Pagesë shtesë
+Choose the agreement|اختر الاتفاق|Choisissez l'accord|Zgjidhni marrëveshjen
+The additional amount was added|تمت إضافة المبلغ الإضافي|Le montant supplémentaire a été ajouté|Shuma shtesë u shtua
+The additional amount was taken back|تم إلغاء المبلغ الإضافي|Le montant supplémentaire a été annulé|Shuma shtesë u tërhoq
+The date cannot be in the future|لا يمكن أن يكون التاريخ في المستقبل|La date ne peut pas être dans le futur|Data nuk mund të jetë në të ardhmen
+An additional amount is added to an open amount owed to us|يُضاف المبلغ الإضافي إلى مبلغ مفتوح مستحق لنا|Un montant supplémentaire s'ajoute à un montant ouvert qui nous est dû|Shuma shtesë i shtohet një shume të hapur që na detyrohet
+This additional amount was already taken back|تم إلغاء هذا المبلغ الإضافي من قبل|Ce montant supplémentaire a déjà été annulé|Kjo shumë shtesë është tërhequr tashmë
+An additional amount needs the candidate's price first|المبلغ الإضافي يحتاج أولاً إلى سعر المرشح|Un montant supplémentaire nécessite d'abord le prix du candidat|Shuma shtesë kërkon fillimisht çmimin e kandidatit
+Original agreed amount|المبلغ المتفق عليه أصلاً|Montant convenu initial|Shuma fillestare e rënë dakord
+Additional charges|رسوم إضافية|Frais supplémentaires|Tarifa shtesë
+Corrections|تصحيحات|Corrections|Korrigjime
+Updated total amount|المبلغ الإجمالي المحدّث|Montant total mis à jour|Shuma totale e përditësuar
+Payments received|الدفعات المستلمة|Paiements reçus|Pagesat e marra
+Payment type|نوع الدفعة|Type de paiement|Lloji i pagesës
+Optional. An extra amount on top of the price. It is not a payment.|اختياري. مبلغ إضافي فوق السعر. ليس دفعة.|Facultatif. Un montant en plus du prix. Ce n'est pas un paiement.|Opsionale. Një shumë shtesë mbi çmimin. Nuk është pagesë.
+Reason for the additional amount|سبب المبلغ الإضافي|Motif du montant supplémentaire|Arsyeja e shumës shtesë
+Original amount|المبلغ الأصلي|Montant initial|Shuma fillestare
+Additional amounts|المبالغ الإضافية|Montants supplémentaires|Shumat shtesë
+Full updated amount|المبلغ الكامل المحدّث|Montant total actualisé|Shuma e plotë e përditësuar
+Total paid (advance)|إجمالي المدفوع (دفعة مقدمة)|Total payé (avance)|Totali i paguar (paradhënie)
+Add to|أضف إلى|Ajouter à|Shto te
+The original price stays as it was. The additional amount is added to what is owed and the balance is calculated again. It is not a payment.|يبقى السعر الأصلي كما هو. يُضاف المبلغ الإضافي إلى المستحق ويُحسب الرصيد من جديد. ليس دفعة.|Le prix initial reste inchangé. Le montant supplémentaire s'ajoute au montant dû et le solde est recalculé. Ce n'est pas un paiement.|Çmimi fillestar mbetet siç ishte. Shuma shtesë i shtohet asaj që detyrohet dhe bilanci llogaritet përsëri. Nuk është pagesë.
+Add the additional amount|أضف المبلغ الإضافي|Ajouter le montant supplémentaire|Shto shumën shtesë
+Correction|تصحيح|Correction|Korrigjim
+Overpaid|مدفوع بالزيادة|Trop-perçu|E paguar tepër
+Fully paid|مدفوع بالكامل|Entièrement payé|E paguar plotësisht
+Of which installments and other payments|منها أقساط ودفعات أخرى|Dont échéances et autres paiements|Prej të cilave këste dhe pagesa të tjera
+A to Z, smallest first|من أ إلى ي، الأصغر أولاً|De A à Z, le plus petit d'abord|Nga A në Z, më e vogla e para
+A4 landscape|A4 بالعرض|A4 paysage|A4 horizontale
+A4 portrait|A4 بالطول|A4 portrait|A4 vertikale
+Advance payments|الدفعات المقدمة|Avances|Paradhëniet
+Age|العمر|Âge|Mosha
+All candidates|كل المرشحين|Tous les candidats|Të gjithë kandidatët
+All currencies|كل العملات|Toutes les devises|Të gjitha monedhat
+All dates|كل التواريخ|Toutes les dates|Të gjitha datat
+All reports|كل التقارير|Tous les rapports|Të gjitha raportet
+Application made between|طلب مقدم بين|Candidature faite entre|Aplikim i bërë midis
+Appointment or decision date|تاريخ الموعد أو القرار|Date du rendez-vous ou de la décision|Data e takimit ose vendimit
+Approvals, refusals, appointments and travel|الموافقات والرفض والمواعيد والسفر|Accords, refus, rendez-vous et voyages|Miratime, refuzime, takime dhe udhëtime
+Arrange the travel|رتّب السفر|Organiser le voyage|Organizoni udhëtimin
+Balances still owed (today)|الأرصدة المستحقة (اليوم)|Soldes encore dus (aujourd'hui)|Bilancet ende të detyruara (sot)
+Book the embassy appointment|احجز موعد السفارة|Prendre le rendez-vous à l'ambassade|Rezervoni takimin në ambasadë
+Build your own report|أنشئ تقريرك الخاص|Créer votre propre rapport|Krijoni raportin tuaj
+Candidate financial report|التقرير المالي للمرشح|Rapport financier des candidats|Raporti financiar i kandidatëve
+Candidate outstanding balances|الأرصدة المستحقة على المرشحين|Soldes restants des candidats|Bilancet e mbetura të kandidatëve
+Candidate payments and balances|دفعات المرشحين وأرصدتهم|Paiements et soldes des candidats|Pagesat dhe bilancet e kandidatëve
+Candidates assigned now|المرشحون المسندون حالياً|Candidats attribués actuellement|Kandidatët e caktuar tani
+Candidates by profession|المرشحون حسب المهنة|Candidats par métier|Kandidatët sipas profesionit
+Candidates by recruitment status, ready to print|المرشحون حسب حالة التوظيف، جاهزون للطباعة|Candidats par statut de recrutement, prêts à imprimer|Kandidatët sipas statusit të rekrutimit, gati për printim
+Candidates by status|المرشحون حسب الحالة|Candidats par statut|Kandidatët sipas statusit
+Candidates registered|المرشحون المسجلون|Candidats enregistrés|Kandidatët e regjistruar
+Choose a report, filter it, look at the document, then print it or download it. Every number comes from the CRM at the moment you open it.|اختر تقريراً، رشّحه، شاهد المستند، ثم اطبعه أو حمّله. كل رقم يأتي من النظام لحظة فتحه.|Choisissez un rapport, filtrez-le, regardez le document, puis imprimez-le ou téléchargez-le. Chaque chiffre vient du CRM au moment où vous l'ouvrez.|Zgjidhni një raport, filtrojeni, shikoni dokumentin, pastaj printojeni ose shkarkojeni. Çdo numër vjen nga CRM në momentin që e hapni.
+Choose the dates|اختر التواريخ|Choisir les dates|Zgjidhni datat
+Choose what to show|اختر ما يُعرض|Choisir ce qui est affiché|Zgjidhni çfarë të shfaqet
+Columns|الأعمدة|Colonnes|Kolonat
+Commissions|العمولات|Commissions|Komisionet
+Company financial report|التقرير المالي للشركة|Rapport financier de l'entreprise|Raporti financiar i kompanisë
+Company reports and candidates per profession|تقارير الشركات والمرشحون حسب المهنة|Rapports par entreprise et candidats par métier|Raporte për kompanitë dhe kandidatët sipas profesionit
+Completed applications|الطلبات المكتملة|Candidatures terminées|Aplikimet e përfunduara
+Completed cases|الملفات المكتملة|Dossiers terminés|Rastet e përfunduara
+Confirm the travel date|أكّد تاريخ السفر|Confirmer la date du voyage|Konfirmoni datën e udhëtimit
+Contact|جهة الاتصال|Contact|Kontakti
+Contract signed|العقد موقّع|Contrat signé|Kontrata e nënshkruar
+Contract, permit and visa|العقد والتصريح والتأشيرة|Contrat, permis et visa|Kontrata, leja dhe viza
+Counts are for the chosen period: how many applications reached each step in that time. Open vacancies and workers now are counted today.|الأعداد للفترة المختارة: كم طلباً وصل إلى كل خطوة خلالها. الوظائف الشاغرة والعاملون حالياً تُحسب اليوم.|Les chiffres portent sur la période choisie : combien de candidatures ont atteint chaque étape pendant cette période. Les postes ouverts et les travailleurs actuels sont comptés aujourd'hui.|Numrat janë për periudhën e zgjedhur: sa aplikime arritën çdo hap në atë kohë. Vendet e lira dhe punëtorët tani numërohen sot.
+Current status|الحالة الحالية|Statut actuel|Statusi aktual
+Daily bank transfer report|تقرير التحويلات البنكية اليومي|Rapport quotidien des virements|Raporti ditor i transfertave bankare
+Daily cash report|تقرير النقد اليومي|Rapport de caisse quotidien|Raporti ditor i parave në dorë
+Daily interview schedule|جدول المقابلات اليومي|Planning quotidien des entretiens|Orari ditor i intervistave
+Daily schedule and interviews without a result|الجدول اليومي والمقابلات بلا نتيجة|Planning du jour et entretiens sans résultat|Orari ditor dhe intervistat pa rezultat
+Date and time|التاريخ والوقت|Date et heure|Data dhe ora
+Documents completed|اكتملت المستندات|Documents complets|Dokumentet të plota
+Download PDF|تنزيل PDF|Télécharger le PDF|Shkarko PDF
+Each currency is a separate line. Only confirmed money counts as paid.|كل عملة في سطر منفصل. لا يُحسب مدفوعاً إلا المال المؤكد.|Chaque devise est une ligne à part. Seul l'argent confirmé compte comme payé.|Çdo monedhë është rresht më vete. Vetëm paratë e konfirmuara llogariten si të paguara.
+Each currency stands alone; amounts in different currencies are never added together. Income is counted when it became due, not when it was paid.|كل عملة مستقلة؛ لا تُجمع مبالغ بعملات مختلفة أبداً. يُحسب الدخل عند استحقاقه لا عند دفعه.|Chaque devise est séparée ; des montants en devises différentes ne sont jamais additionnés. Le revenu compte quand il devient dû, pas quand il est payé.|Çdo monedhë qëndron më vete; shumat në monedha të ndryshme nuk mblidhen kurrë. Të ardhurat llogariten kur bëhen të detyrueshme, jo kur paguhen.
+Embassy appointment done|تم موعد السفارة|Rendez-vous à l'ambassade effectué|Takimi në ambasadë u krye
+Employer approvals|موافقات أصحاب العمل|Accords des employeurs|Miratimet e punëdhënësve
+Employer approved|وافق صاحب العمل|Accepté par l'employeur|Miratuar nga punëdhënësi
+Employer contact|جهة اتصال صاحب العمل|Contact de l'employeur|Kontakti i punëdhënësit
+Employer recruitment report|تقرير التوظيف لصاحب العمل|Rapport de recrutement par employeur|Raporti i rekrutimit për punëdhënësin
+Employers and professions|أصحاب العمل والمهن|Employeurs et métiers|Punëdhënësit dhe profesionet
+Everyone who may open this report can use it|كل من يحق له فتح هذا التقرير يمكنه استخدامه|Toute personne autorisée à ouvrir ce rapport peut l'utiliser|Kushdo që mund ta hapë këtë raport mund ta përdorë
+File number|رقم الملف|Numéro de dossier|Numri i dosjes
+Filters|عوامل التصفية|Filtres|Filtrat
+Follow the visa decision|تابع قرار التأشيرة|Suivre la décision de visa|Ndiqni vendimin e vizës
+Follow the work permit|تابع تصريح العمل|Suivre le permis de travail|Ndiqni lejen e punës
+Food allowance|بدل الطعام|Repas fournis|Ushqimi
+Full name|الاسم الكامل|Nom complet|Emri i plotë
+Generated by|أعدّه|Préparé par|Përgatitur nga
+Generated on|تاريخ الإعداد|Préparé le|Përgatitur më
+Get the contract signed|احصل على توقيع العقد|Faire signer le contrat|Merrni kontratën e nënshkruar
+Give the report a name|أعطِ التقرير اسماً|Donnez un nom au rapport|Jepini raportit një emër
+Group|المجموعة|Groupe|Grupi
+Group by|تجميع حسب|Regrouper par|Grupo sipas
+Hold Ctrl (or ⌘) to choose more than one.|اضغط Ctrl (أو ⌘) لاختيار أكثر من واحد.|Maintenez Ctrl (ou ⌘) pour en choisir plusieurs.|Mbani Ctrl (ose ⌘) për të zgjedhur më shumë se një.
+In progress now|قيد التنفيذ حالياً|En cours actuellement|Në proces tani
+Include archived candidates|تضمين المرشحين المؤرشفين|Inclure les candidats archivés|Përfshi kandidatët e arkivuar
+Include test data|تضمين بيانات الاختبار|Inclure les données de test|Përfshi të dhënat e provës
+Income that became due|الدخل الذي أصبح مستحقاً|Revenus devenus dus|Të ardhurat që u bënë të detyrueshme
+Installment payments|دفعات الأقساط|Paiements par échéances|Pagesat me këste
+Interview date|تاريخ المقابلة|Date de l'entretien|Data e intervistës
+Interview failed|المقابلة غير ناجحة|Entretien échoué|Intervista nuk kaloi
+Interview method|طريقة المقابلة|Type d'entretien|Mënyra e intervistës
+Interview notes|ملاحظات المقابلة|Notes d'entretien|Shënimet e intervistës
+Interview passed|نجح في المقابلة|Entretien réussi|Intervista kaloi
+Interview result|نتيجة المقابلة|Résultat de l'entretien|Rezultati i intervistës
+Interview schedule|جدول المقابلات|Planning des entretiens|Orari i intervistave
+Interview scheduled|مقابلة مجدولة|Entretien prévu|Intervistë e planifikuar
+Interview status|حالة المقابلة|Statut de l'entretien|Statusi i intervistës
+Interview time|وقت المقابلة|Heure de l'entretien|Ora e intervistës
+Interview without a result|مقابلة بلا نتيجة|Entretien sans résultat|Intervistë pa rezultat
+Interviews arranged|المقابلات المرتبة|Entretiens organisés|Intervista të organizuara
+Interviews this week|مقابلات هذا الأسبوع|Entretiens de la semaine|Intervistat e kësaj jave
+Interviews tomorrow|مقابلات الغد|Entretiens de demain|Intervistat e nesërme
+Interviews without a result|مقابلات بلا نتيجة|Entretiens sans résultat|Intervista pa rezultat
+Invoiced|المفوتر|Facturé|Faturuar
+Job offer|عرض العمل|Offre d'emploi|Oferta e punës
+Lines|الأسطر|Lignes|Rreshta
+Missing documents|مستندات ناقصة|Documents manquants|Dokumente që mungojnë
+Money received|المال المستلم|Argent reçu|Paratë e marra
+New candidates|مرشحون جدد|Nouveaux candidats|Kandidatë të rinj
+Next 7 days|الأيام السبعة القادمة|7 prochains jours|7 ditët e ardhshme
+Next action|الإجراء التالي|Prochaine action|Veprimi i radhës
+No groups|بدون تجميع|Sans groupes|Pa grupe
+No result yet|لا نتيجة بعد|Pas encore de résultat|Ende pa rezultat
+No saved reports yet. Build a report and press “Save this report”.|لا توجد تقارير محفوظة بعد. أنشئ تقريراً واضغط «احفظ هذا التقرير».|Aucun rapport enregistré. Créez un rapport puis cliquez sur « Enregistrer ce rapport ».|Ende nuk ka raporte të ruajtura. Krijoni një raport dhe shtypni «Ruaj këtë raport».
+Not set|غير محدد|Non défini|E pacaktuar
+Notes|ملاحظات|Notes|Shënime
+One line per application. A candidate without an application shows once. Your own filters, columns, sorting and grouping make the report you need.|سطر لكل طلب. المرشح بلا طلب يظهر مرة واحدة. عوامل التصفية والأعمدة والترتيب والتجميع التي تختارها تصنع التقرير الذي تحتاجه.|Une ligne par candidature. Un candidat sans candidature apparaît une fois. Vos filtres, colonnes, tri et regroupement font le rapport dont vous avez besoin.|Një rresht për çdo aplikim. Një kandidat pa aplikim shfaqet një herë. Filtrat, kolonat, renditja dhe grupimi juaj krijojnë raportin që ju duhet.
+One line per profession. Each application counts once, in its current status.|سطر لكل مهنة. يُحسب كل طلب مرة واحدة بحالته الحالية.|Une ligne par métier. Chaque candidature compte une fois, dans son statut actuel.|Një rresht për çdo profesion. Çdo aplikim llogaritet një herë, në statusin e tij aktual.
+Only interviews without a result|المقابلات بلا نتيجة فقط|Seulement les entretiens sans résultat|Vetëm intervistat pa rezultat
+Only the choices are saved. The report always shows today's data.|تُحفظ الاختيارات فقط. يعرض التقرير دائماً بيانات اليوم.|Seuls les choix sont enregistrés. Le rapport montre toujours les données du jour.|Ruhen vetëm zgjedhjet. Raporti shfaq gjithmonë të dhënat e sotme.
+Only the first 5,000 lines are shown. Narrow the filters.|تُعرض أول 5,000 سطر فقط. ضيّق عوامل التصفية.|Seules les 5 000 premières lignes sont affichées. Affinez les filtres.|Shfaqen vetëm 5,000 rreshtat e parë. Ngushtoni filtrat.
+Only with a receipt|التي لها إيصال فقط|Seulement avec un reçu|Vetëm me faturë pagese
+Only with a remaining balance|التي عليها رصيد متبقٍ فقط|Seulement avec un solde restant|Vetëm me bilanc të mbetur
+Open vacancies|الوظائف الشاغرة|Postes ouverts|Vende të lira
+Order|الترتيب|Ordre|Renditja
+Organised by interview time. Times are in Tirana time.|مرتبة حسب وقت المقابلة. الأوقات بتوقيت تيرانا.|Classé par heure d'entretien. Heures de Tirana.|Renditur sipas orës së intervistës. Oraret janë sipas orës së Tiranës.
+Page|الصفحة|Page|Faqja
+Payment status|حالة الدفع|Statut du paiement|Statusi i pagesës
+Payments recorded|الدفعات المسجلة|Paiements enregistrés|Pagesat e regjistruara
+Payments, balances, revenue and profit|الدفعات والأرصدة والإيرادات والأرباح|Paiements, soldes, revenus et bénéfices|Pagesat, bilancet, të ardhurat dhe fitimi
+Pending|قيد الانتظار|En attente|Në pritje
+Performance of each employee|أداء كل موظف|Performance de chaque employé|Performanca e çdo punonjësi
+Period|الفترة|Période|Periudha
+Place or meeting link|المكان أو رابط الاجتماع|Lieu ou lien de réunion|Vendi ose lidhja e takimit
+Positions requested|الوظائف المطلوبة|Postes demandés|Pozicionet e kërkuara
+Prepare the embassy appointment|حضّر لموعد السفارة|Préparer le rendez-vous à l'ambassade|Përgatitni takimin në ambasadë
+Preparing the file|تحضير الملف|Préparation du dossier|Përgatitja e dosjes
+Print / Report|طباعة / تقرير|Imprimer / Rapport|Printo / Raport
+Print preview|معاينة الطباعة|Aperçu avant impression|Pamja para printimit
+Ready to travel|جاهز للسفر|Prêt à voyager|Gati për udhëtim
+Receipts|الإيصالات|Reçus|Faturat e pagesës
+Received by|استلمه|Reçu par|Marrë nga
+Recruitment status|حالة التوظيف|Statut de recrutement|Statusi i rekrutimit
+Registered between|مسجل بين|Enregistré entre|Regjistruar midis
+Registered on|تاريخ التسجيل|Enregistré le|Regjistruar më
+Rejected, cancelled or on hold|مرفوض أو ملغى أو معلّق|Refusé, annulé ou en attente|Refuzuar, anuluar ose në pritje
+Remove this saved report? The data stays; only the saved choice is removed.|حذف هذا التقرير المحفوظ؟ تبقى البيانات؛ يُحذف الاختيار المحفوظ فقط.|Retirer ce rapport enregistré ? Les données restent ; seul le choix enregistré est retiré.|Të hiqet ky raport i ruajtur? Të dhënat mbeten; hiqet vetëm zgjedhja e ruajtur.
+Report builder|منشئ التقارير|Générateur de rapports|Ndërtuesi i raporteve
+Report title|عنوان التقرير|Titre du rapport|Titulli i raportit
+Reports and printing|التقارير والطباعة|Rapports et impression|Raportet dhe printimi
+Rescheduled|أعيدت جدولتها|Reprogrammés|Të riplanifikuara
+Revenue counts for the person responsible for the application, when the amount became due. Money stays separate per currency.|تُحسب الإيرادات للشخص المسؤول عن الطلب عند استحقاق المبلغ. يبقى المال منفصلاً حسب العملة.|Le revenu compte pour la personne responsable de la candidature, quand le montant devient dû. L'argent reste séparé par devise.|Të ardhurat llogariten për personin përgjegjës për aplikimin, kur shuma bëhet e detyrueshme. Paratë mbeten të ndara sipas monedhës.
+Revenue of their applications|إيرادات طلباتهم|Revenus de leurs candidatures|Të ardhurat e aplikimeve të tyre
+Save this report|احفظ هذا التقرير|Enregistrer ce rapport|Ruaj këtë raport
+Saved reports|التقارير المحفوظة|Rapports enregistrés|Raportet e ruajtura
+Shared|مشترك|Partagé|I ndarë
+Show the report|اعرض التقرير|Afficher le rapport|Shfaq raportin
+Sort by|رتّب حسب|Trier par|Rendit sipas
+Staff|الموظفون|Personnel|Stafi
+Staff member|الموظف|Membre du personnel|Anëtari i stafit
+Start from any part of the CRM, then choose filters, columns, sorting and grouping.|ابدأ من أي جزء من النظام، ثم اختر عوامل التصفية والأعمدة والترتيب والتجميع.|Partez de n'importe quelle partie du CRM, puis choisissez filtres, colonnes, tri et regroupement.|Filloni nga çdo pjesë e CRM, pastaj zgjidhni filtrat, kolonat, renditjen dhe grupimin.
+Still owed to us (today)|ما زال مستحقاً لنا (اليوم)|Encore dû à nous (aujourd'hui)|Ende na detyrohen (sot)
+Submit the visa application|قدّم طلب التأشيرة|Déposer la demande de visa|Dorëzoni aplikimin për vizë
+Submitted to employer|أُرسل إلى صاحب العمل|Envoyé à l'employeur|Dërguar te punëdhënësi
+Submitted to employers|أُرسل إلى أصحاب العمل|Envoyés aux employeurs|Dërguar te punëdhënësit
+Talk to the candidate about the refusal|تحدث مع المرشح عن الرفض|Parler du refus avec le candidat|Flisni me kandidatin për refuzimin
+The document|المستند|Le document|Dokumenti
+The report was saved|تم حفظ التقرير|Le rapport a été enregistré|Raporti u ruajt
+The saved report was removed|تم حذف التقرير المحفوظ|Le rapport enregistré a été retiré|Raporti i ruajtur u hoq
+This is the PDF exactly as it prints|هذا ملف PDF كما سيُطبع تماماً|Voici le PDF exactement tel qu'il s'imprime|Ky është PDF-ja saktësisht siç printohet
+Today's interviews|مقابلات اليوم|Entretiens du jour|Intervistat e sotme
+Tomorrow|غداً|Demain|Nesër
+Total interviews|إجمالي المقابلات|Total des entretiens|Totali i intervistave
+Total received|إجمالي المستلم|Total reçu|Totali i marrë
+Travel and arrived|السفر والوصول|Voyage et arrivée|Udhëtimi dhe mbërritja
+Travel completed|اكتمل السفر|Voyage effectué|Udhëtimi u krye
+Under review|قيد المراجعة|En cours d'examen|Në shqyrtim
+Visa application in progress|طلب التأشيرة قيد المعالجة|Demande de visa en cours|Aplikimi për vizë në proces
+Visa applications in progress|طلبات التأشيرة قيد المعالجة|Demandes de visa en cours|Aplikimet për vizë në proces
+Visa approvals|موافقات التأشيرة|Visas accordés|Miratimet e vizave
+Visa ready|التأشيرة جاهزة|Visa prêt|Viza gati
+Visa rejected|رُفضت التأشيرة|Visa refusé|Viza u refuzua
+Visas approved|التأشيرات الموافق عليها|Visas accordés|Vizat e miratuara
+Waiting for embassy appointment|بانتظار موعد السفارة|En attente du rendez-vous à l'ambassade|Në pritje të takimit në ambasadë
+Waiting for embassy appointments|بانتظار مواعيد السفارة|En attente de rendez-vous à l'ambassade|Në pritje të takimeve në ambasadë
+Waiting for work permit|بانتظار تصريح العمل|En attente du permis de travail|Në pritje të lejes së punës
+Waiting for work permits|بانتظار تصاريح العمل|En attente des permis de travail|Në pritje të lejeve të punës
+With the employer|لدى صاحب العمل|Chez l'employeur|Te punëdhënësi
+Work permit approved|تمت الموافقة على تصريح العمل|Permis de travail accordé|Leja e punës u miratua
+Work permit rejected|رُفض تصريح العمل|Permis de travail refusé|Leja e punës u refuzua
+Work permit, visa and travel|تصريح العمل والتأشيرة والسفر|Permis de travail, visa et voyage|Leja e punës, viza dhe udhëtimi
+Work permits and visas|تصاريح العمل والتأشيرات|Permis de travail et visas|Lejet e punës dhe vizat
+Work permits approved|تصاريح العمل الموافق عليها|Permis de travail accordés|Lejet e punës të miratuara
+Work permits, visas and travel|تصاريح العمل والتأشيرات والسفر|Permis de travail, visas et voyages|Lejet e punës, vizat dhe udhëtimet
+Working now|يعملون حالياً|Au travail actuellement|Duke punuar tani
+Z to A, largest first|من ي إلى أ، الأكبر أولاً|De Z à A, le plus grand d'abord|Nga Z në A, më e madhja e para
+personal|شخصي|personnel|personale
+
+Candidate receipt|إيصال المرشح|Reçu du candidat|Faturë pagese e kandidatit
+Agency receipt|إيصال الوكالة|Reçu de l'agence|Faturë pagese e agjencisë
+Employer receipt|إيصال صاحب العمل|Reçu de l'employeur|Faturë pagese e punëdhënësit
+Recruitment company receipt|إيصال شركة التوظيف|Reçu de la société de recrutement|Faturë pagese e kompanisë së rekrutimit
+Updated full amount|المبلغ الكامل المحدّث|Montant total mis à jour|Shuma e plotë e përditësuar
+Advance previously received|الدفعة المقدمة المستلمة سابقاً|Acompte déjà reçu|Paradhënia e marrë më parë
+Installments previously received|الأقساط المستلمة سابقاً|Échéances déjà reçues|Këstet e marra më parë
+Other payments previously received|دفعات أخرى مستلمة سابقاً|Autres paiements déjà reçus|Pagesa të tjera të marra më parë
+Previous total paid|إجمالي المدفوع سابقاً|Total payé auparavant|Totali i paguar më parë
+Current payment received|الدفعة الحالية المستلمة|Paiement reçu ce jour|Pagesa aktuale e marrë
+Total paid after this payment|إجمالي المدفوع بعد هذه الدفعة|Total payé après ce paiement|Totali i paguar pas kësaj pagese
+This corrects an earlier payment|هذه الدفعة تصحّح دفعة سابقة|Ce paiement corrige un paiement antérieur|Kjo pagesë korrigjon një pagesë të mëparshme
+Open the old payment|افتح الدفعة القديمة|Ouvrir l'ancien paiement|Hap pagesën e vjetër
+Save the correction|احفظ التصحيح|Enregistrer la correction|Ruaj korrigjimin
+What was wrong|ما الخطأ|Ce qui était faux|Çfarë ishte gabim
+Only the currency stays the same. To change the currency, reverse the payment and record a new one.|تبقى العملة كما هي فقط. لتغيير العملة، ألغِ الدفعة وسجّل دفعة جديدة.|Seule la devise reste la même. Pour changer de devise, annulez le paiement et enregistrez-en un nouveau.|Vetëm monedha mbetet e njëjtë. Për të ndryshuar monedhën, anuloni pagesën dhe regjistroni një të re.
+The old payment is reversed and the corrected one is entered. Both stay in the history. Continue?|تُلغى الدفعة القديمة وتُسجَّل الدفعة المصحَّحة. تبقى الاثنتان في السجل. هل تتابع؟|L'ancien paiement est annulé et le paiement corrigé est enregistré. Les deux restent dans l'historique. Continuer ?|Pagesa e vjetër anulohet dhe regjistrohet ajo e korrigjuar. Të dyja mbeten në histori. Vazhdo?
+Void|إلغاء|Annuler|Anulo
+Why is this payment voided? It stays in the history.|لماذا تُلغى هذه الدفعة؟ ستبقى في السجل.|Pourquoi ce paiement est-il annulé ? Il reste dans l'historique.|Pse anulohet kjo pagesë? Ajo mbetet në histori.
+Advance received|الدفعة المقدمة المستلمة|Acompte reçu|Paradhënia e marrë
+Installments received|الأقساط المستلمة|Échéances reçues|Këstet e marra
+Other payments received|دفعات أخرى مستلمة|Autres paiements reçus|Pagesa të tjera të marra
+View|عرض|Voir|Shiko
+Paid by|دفعها|Payé par|Paguar nga
+Money received from candidates|المبالغ المستلمة من المرشحين|Argent reçu des candidats|Para të marra nga kandidatët
+Money received from agencies|المبالغ المستلمة من الوكالات|Argent reçu des agences|Para të marra nga agjencitë
+Money received from employers|المبالغ المستلمة من أصحاب العمل|Argent reçu des employeurs|Para të marra nga punëdhënësit
+Prices were copied from the price list when the file was opened. Later changes to the price list do not change this candidate.|نُسخت الأسعار من قائمة الأسعار عند فتح الملف. التغييرات اللاحقة في قائمة الأسعار لا تغيّر هذا المرشح.|Les prix ont été copiés de la liste de prix à l'ouverture du dossier. Les changements ultérieurs de la liste ne modifient pas ce candidat.|Çmimet u kopjuan nga lista e çmimeve kur u hap dosja. Ndryshimet e mëvonshme në listë nuk e ndryshojnë këtë kandidat.
+Customer side (we receive)|جانب العميل (نستلم)|Côté client (nous recevons)|Ana e klientit (ne marrim)
+Employer side (we pay)|جانب صاحب العمل (ندفع)|Côté employeur (nous payons)|Ana e punëdhënësit (ne paguajmë)
+Outstanding|المتبقي|Restant dû|E papaguar
+Contracted revenue|الإيراد المتعاقد عليه|Chiffre d'affaires contractuel|Të ardhurat e kontraktuara
+Total cost|إجمالي التكلفة|Coût total|Kostoja totale
+Expected gross profit|الربح الإجمالي المتوقع|Marge brute prévue|Fitimi bruto i pritur
+Net cash|صافي النقد|Trésorerie nette|Paraja neto
+Employer price not set – profit unknown|سعر صاحب العمل غير محدد – الربح غير معروف|Prix employeur non défini – marge inconnue|Çmimi i punëdhënësit nuk është vendosur – fitimi i panjohur
+Payer|الدافع|Payeur|Paguesi
+Change prices|تغيير الأسعار|Modifier les prix|Ndrysho çmimet
+Payment schedule|جدول الدفعات|Échéancier|Plani i pagesave
+Side|الجانب|Côté|Ana
+Due when|موعد الاستحقاق|Échéance|Afati
+Covered|المغطّى|Couvert|E mbuluar
+We receive|نستلم|Nous recevons|Ne marrim
+We pay|ندفع|Nous payons|Ne paguajmë
+When this step is reached|عند الوصول إلى هذه المرحلة|Quand cette étape est atteinte|Kur arrihet ky hap
+Remaining scheduled amount|المبلغ المجدول المتبقي|Montant prévu restant|Shuma e planifikuar e mbetur
+A step is paid only when real payments cover it. An invoice or a plan never marks anything paid.|تُعتبر المرحلة مدفوعة فقط عندما تغطيها دفعات حقيقية. الفاتورة أو الخطة لا تجعل أي شيء مدفوعاً.|Une étape est payée seulement quand de vrais paiements la couvrent. Une facture ou un plan ne marque jamais rien comme payé.|Një hap është i paguar vetëm kur e mbulojnë pagesa të vërteta. Fatura ose plani nuk e shënojnë kurrë diçka si të paguar.
+Edit payment steps|تعديل مراحل الدفع|Modifier les étapes de paiement|Ndrysho hapat e pagesës
+Bill the payer (the agency when it pays, else the candidate) for due payment steps or a custom amount. An invoice never marks anything paid; record the payment when money arrives.|أصدر فاتورة للدافع (الوكالة إن كانت تدفع، وإلا المرشح) عن مراحل الدفع المستحقة أو مبلغ مخصص. الفاتورة لا تجعل أي شيء مدفوعاً؛ سجّل الدفعة عند وصول المال.|Facturez le payeur (l'agence quand elle paie, sinon le candidat) pour les étapes dues ou un montant libre. Une facture ne marque rien comme payé ; enregistrez le paiement à l'arrivée de l'argent.|Faturoni paguesin (agjencinë kur paguan, përndryshe kandidatin) për hapat e duhur ose një shumë të lirë. Fatura nuk shënon asgjë si të paguar; regjistroni pagesën kur vijnë paratë.
+No invoice issued for this candidate yet.|لم تصدر أي فاتورة لهذا المرشح بعد.|Aucune facture émise pour ce candidat.|Asnjë faturë e lëshuar ende për këtë kandidat.
+Payments and transactions|الدفعات والمعاملات|Paiements et transactions|Pagesat dhe transaksionet
+Who pays / who receives|من يدفع / من يستلم|Qui paie / qui reçoit|Kush paguan / kush merr
+No transactions recorded.|لا توجد معاملات مسجلة.|Aucune transaction enregistrée.|Asnjë transaksion i regjistruar.
+Edit enters the corrected payment and reverses the wrong one; Void reverses it. Nothing is ever deleted: both stay here with who did it, when and why.|التعديل يسجّل الدفعة المصحّحة ويلغي الخاطئة؛ الإلغاء يلغيها. لا يُحذف شيء أبداً: تبقى الاثنتان هنا مع من قام بذلك ومتى ولماذا.|Modifier enregistre le paiement corrigé et annule le mauvais ; Annuler l'annule. Rien n'est jamais supprimé : les deux restent ici avec qui, quand et pourquoi.|Ndrysho regjistron pagesën e korrigjuar dhe anulon të gabuarën; Anulo e anulon. Asgjë nuk fshihet kurrë: të dyja mbeten këtu me kush, kur dhe pse.
+Overdue|متأخر|En retard|I vonuar
+Generate invoice|إنشاء فاتورة|Générer la facture|Krijo faturën
+Everything agreed is already invoiced.|كل ما تم الاتفاق عليه مُفوتر بالفعل.|Tout ce qui est convenu est déjà facturé.|Gjithçka e rënë dakord është faturuar tashmë.
+Payment steps|مراحل الدفع|Étapes de paiement|Hapat e pagesës
+Custom amount|مبلغ مخصص|Montant libre|Shumë e lirë
+Invoice payment steps|فوترة مراحل الدفع|Facturer des étapes de paiement|Faturo hapat e pagesës
+One invoice has one currency. Choose steps in the same currency.|للفاتورة عملة واحدة. اختر مراحل بالعملة نفسها.|Une facture a une seule devise. Choisissez des étapes dans la même devise.|Një faturë ka një monedhë. Zgjidhni hapa në të njëjtën monedhë.
+Due date (optional)|تاريخ الاستحقاق (اختياري)|Date d'échéance (facultatif)|Data e afatit (opsionale)
+Invoice a custom amount|فوترة مبلغ مخصص|Facturer un montant libre|Faturo një shumë të lirë
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

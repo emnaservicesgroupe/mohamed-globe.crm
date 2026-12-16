@@ -47,7 +47,7 @@ describe("the owner's full scenario", () => {
     expect(acc.missing).toEqual([]);
   });
   it("500 from the candidate leaves 1,500; 300 to the supplier leaves 700", async () => {
-    const a = await pay(boss, { partyId: kid, applicationId: app }); expect(a.status).toBe("CONFIRMED"); expect(a.receiptNo).toMatch(/^RCP-\d{4}-\d{5}$/);
+    const a = await pay(boss, { partyId: kid, applicationId: app }); expect(a.status).toBe("CONFIRMED"); expect(a.receiptNo).toMatch(/^RCC-\d{4}-\d{5}$/);
     const b = await pay(boss, { direction: "OUT", partyType: "SUPPLIER", partyId: supplier, amount: "300", applicationId: app }); expect(b.receiptNo).toMatch(/^PV-/);
     const acc = await F.candidateAccount(boss, kid), by = (t: string) => acc.obligations.find((o) => o.partyType === t)!;
     expect([n(by("CANDIDATE").settled), n(by("CANDIDATE").balance)]).toEqual([500, 1500]);
@@ -168,7 +168,7 @@ describe("invoices", () => {
   it("draft → issue → partial payment → credit note, and the issued one is frozen", async () => {
     const k = await createCandidate(boss, { firstName: "Invoice", lastName: "Customer" }), a = await createApplication(boss, k.id, { destination: "IT", serviceId: svc.id }), [o] = await F.getObligations(db, sql`v.application_id = ${a.id}`);
     const d = await F.draftInvoice(clerk, [o.id]); expect(d.number).toBeNull(); await fails(F.draftInvoice(clerk, [o.id]), /An invoice uses this amount/);
-    const inv = await F.issueInvoice(clerk, d.id); expect(inv.number).toMatch(/^INV-\d{4}-\d{5}$/); await fails(F.issueInvoice(clerk, d.id), /already issued/);
+    const inv = await F.issueInvoice(clerk, d.id); expect(inv.number).toMatch(/^IN[CAE]-\d{4}-\d{5}$/); await fails(F.issueInvoice(clerk, d.id), /already issued/);
     await fails(db.update(s.invoices).set({ notes: "changed" }).where(eq(s.invoices.id, inv.id)), /INVOICE_LOCKED/); await fails(db.delete(s.invoiceLines).where(eq(s.invoiceLines.invoiceId, inv.id)), /INVOICE_LOCKED/); await fails(F.adjustObligation(boss, o.id, "1", "x"), /An invoice uses/);
     await pay(boss, { partyId: k.id, amount: "500" }); let v = await F.invoiceDetail(boss, inv.id); expect([n(v.total), n(v.received), n(v.balance)]).toEqual([2000, 500, 1500]);
     await F.creditNote(boss, inv.id, o.id, "200", "Goodwill"); v = await F.invoiceDetail(boss, inv.id); expect([n(v.total), n(v.credited), n(v.balance)]).toEqual([2000, 200, 1300]); expect(n((await F.obligation(db, o.id)).balance)).toBe(1300); await balanced();

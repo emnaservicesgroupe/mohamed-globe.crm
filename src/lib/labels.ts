@@ -5,6 +5,8 @@ export const MARITAL: Record<string, string> = { SINGLE: "Single", MARRIED: "Mar
 export const AVAIL: Record<string, string> = { IMMEDIATE: "Available now", WITHIN_MONTH: "Within a month", LATER: "Later", NOT_AVAILABLE: "Not available" };
 export const SOURCE: Record<string, string> = { DIRECT: "Direct", AGENCY: "Agency", RECRUITMENT_COMPANY: "Recruitment company", WEBSITE: "Website", STAFF: "Employee", OTHER: "Other" };
 export const LEVEL: Record<string, string> = { BASIC: "Basic", GOOD: "Good", FLUENT: "Fluent", NATIVE: "Native" };
+/** What a payment was paid as. Only a label: the money counts once. */
+export const PAY_TYPE_OPTS = [{ v: "ADVANCE", l: "Advance" }, { v: "INSTALLMENT", l: "Installment" }, { v: "ADDITIONAL", l: "Additional payment" }];
 export const METHOD: Record<string, string> = { CASH: "Cash", BANK_TRANSFER: "Bank transfer", CARD: "Card", OTHER: "Other" };
 export const PAY_STATUS: Record<string, string> = { UNPAID: "Unpaid", PARTIAL: "Partially paid", PAID: "Paid in full", OVERPAID: "Overpaid / credit", FREE: "No charge", CANCELLED: "Cancelled" };
 export const MONEY_STATUS: Record<string, string> = { PENDING: "Waiting for confirmation", CONFIRMED: "Confirmed", REJECTED: "Rejected", REVERSED: "Reversed" };

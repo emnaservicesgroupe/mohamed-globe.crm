@@ -7,7 +7,7 @@ const field = (p: Page, name: string) => p.locator(`main form [name=${name}]:vis
 const button = (p: Page, name: string | RegExp) => p.getByRole("button", { name, exact: typeof name === "string" }).first();
 const choose = async (p: Page, name: string, text: string) => { const o = field(p, name).locator("option").filter({ hasText: text }).first(); await field(p, name).selectOption((await o.getAttribute("value"))!); };
 const main = (p: Page) => p.locator("main");
-const summary = (p: Page) => main(p).locator("section", { hasText: "Financial summary" }).first();
+const summary = (p: Page) => main(p).locator("section", { hasText: "Customer side (we receive)" }).first();
 let file = "";
 test.describe.configure({ mode: "serial" });
 
@@ -29,23 +29,23 @@ test("1. the manager adds a candidate with the fee and the advance in the same f
 test("2 and 3. two more payments: 1,300 left, then paid in full", async ({ page }) => {
   await login(page, "Accounting");
   for (const [amount, left] of [["200", "EUR 1,300.00"], ["1300", "EUR 0.00"]]) {
-    await page.goto(`${file}?tab=money`); await button(page, /Add new payment/).click(); await field(page, "amount").fill(amount); await choose(page, "accountId", "Cash box EUR"); await page.locator("dialog[open] [name=confirmNow]").check(); await button(page, "Save the payment").click();
+    await page.goto(`${file}?tab=money`); await button(page, /Add payment \/ installment/).click(); await field(page, "amount").fill(amount); await choose(page, "accountId", "Cash box EUR"); await page.locator("dialog[open] [name=confirmNow]").check(); await button(page, "Save the payment").click();
     await expect.poll(async () => { await page.goto(`${file}?tab=money`); return summary(page).locator("div", { hasText: /^Remaining balance/ }).first().innerText(); }).toContain(left);
   }
-  await expect(summary(page)).toContainText("Paid in full"); await expect(summary(page).locator("div", { hasText: /^Total paid/ }).first()).toContainText("EUR 1,800.00"); await expect(summary(page).locator("div", { hasText: /^Of which further payments/ }).first()).toContainText("EUR 1,500.00"); await shot(page, "money-history");
-  const rows = main(page).locator("section", { hasText: "Payment history" }).locator("tbody tr"); await expect(rows).toHaveCount(3); await expect(rows.filter({ hasText: "Further payment" })).toHaveCount(2); await expect(rows.first()).toContainText("TEST Accounting");
+  await expect(summary(page)).toContainText("Fully paid"); await expect(summary(page).locator("div", { hasText: /^Total paid/ }).first()).toContainText("EUR 1,800.00"); await expect(summary(page).locator("div", { hasText: /^Installments received/ }).first()).toContainText("EUR 1,500.00"); await shot(page, "money-history");
+  const rows = main(page).getByTestId("payments").locator("tbody tr"); await expect(rows).toHaveCount(3); await expect(rows.filter({ hasText: "Installment" })).toHaveCount(2); await expect(rows.first()).toContainText("TEST Accounting");
 });
 test("4 and 5. accounting, reports, the invoice and the receipts agree", async ({ page }) => {
   await login(page, "Super Admin"); const id = file.split("/").pop();
   await page.goto(`/finance/payments?candidate=${id}`); await expect(main(page).locator("tbody tr")).toHaveCount(3); await page.goto(`/finance/payments?candidate=${id}&advance=1`); await expect(main(page).locator("tbody tr")).toHaveCount(1);
   await page.goto("/finance?currency=EUR"); await expect(main(page)).toContainText("Of which advances"); await expect(main(page)).toContainText("Revenue reports");
   for (const n of ["revenue-months", "revenue-years", "received-by-staff", "by-service"]) { await page.goto(`/finance/reports?name=${n}`); await expect(main(page).locator("tbody tr").first()).toBeVisible(); const r = await page.request.get(`/api/export/${n}?format=xlsx`); expect(r.status(), n).toBe(200); }
-  await page.goto(`${file}?tab=money`); await page.getByRole("button", { name: "Invoice", exact: true }).click(); await page.waitForURL(/finance\/invoices\//); page.once("dialog", (d) => d.accept()); await button(page, "Issue").click(); await expect(page.locator("h1")).toContainText(/INV-/);
+  await page.goto(`${file}?tab=money`); await page.getByRole("button", { name: "Invoice", exact: true }).click(); await page.waitForURL(/finance\/invoices\//); page.once("dialog", (d) => d.accept()); await button(page, "Issue").click(); await expect(page.locator("h1")).toContainText(/IN[CAE]-/);
   await expect(main(page)).toContainText(`TEST ${tag}`); await expect(main(page)).toContainText("EUR 1,800.00"); await expect(main(page).locator("div", { hasText: /^Balance/ }).last()).toContainText("EUR 0.00");
   const pdf = await page.request.get(`/api/pdf/invoice/${page.url().split("/").pop()}`); expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-"); await shot(page, "invoice-paid");
   await page.goto(`${file}?tab=money`); for (const a of await main(page).getByRole("link", { name: "Receipt" }).all()) { const r = await page.request.get((await a.getAttribute("href"))!); expect(r.headers()["content-type"]).toBe("application/pdf"); }
 });
 test("6. a recruiter who does not handle this person cannot open the money", async ({ page }) => {
   await login(page, "Recruiter"); const r = await page.goto(`${file}?tab=money`); expect(r!.status()).toBe(404);
-  await page.context().clearCookies(); await login(page, "HR manager"); await expect(main(page).getByRole("link", { name: "Financial history" })).toHaveCount(0); await page.goto(file); await expect(main(page).getByRole("link", { name: "Financial history" })).toHaveCount(0); await page.goto(`${file}?tab=money`); await expect(main(page)).not.toContainText("EUR 1,800.00");
+  await page.context().clearCookies(); await login(page, "HR manager"); await expect(main(page).getByRole("link", { name: "Finance", exact: true })).toHaveCount(0); await page.goto(file); await expect(main(page).getByRole("link", { name: "Finance", exact: true })).toHaveCount(0); await page.goto(`${file}?tab=money`); await expect(main(page)).not.toContainText("EUR 1,800.00");
 });

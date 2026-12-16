@@ -119,8 +119,9 @@ export async function profitBy(group: ProfitGroup, f: ReportFilter, limit = 200)
   return r.map((x) => ({ ...x, profit: sub(x.income, x.cost) }));
 }
 export async function outstanding(direction: "IN" | "OUT", f: Partial<ReportFilter> = {}, limit = 500) {
-  return rows<{ id: string; ref: string; party_type: string; party_id: string | null; party: string; candidate: string | null; candidate_id: string | null; description: string; currency: string; amount: string; settled: string; balance: string; recognised_on: string | null }>(db, sql`
-    select v.id, v.ref, v.party_type, v.party_id, ${partyNameSql("v")} as party, (select concat_ws(' ', first_name, second_name, last_name) from candidates where id = v.candidate_id) as candidate, v.candidate_id, v.description, v.currency, v.amount, v.settled, v.balance, v.recognised_on
+  return rows<{ id: string; ref: string; party_type: string; party_id: string | null; party: string; candidate: string | null; candidate_id: string | null; description: string; currency: string; original: string; additional: string; amount: string; settled: string; balance: string; recognised_on: string | null }>(db, sql`
+    select v.id, v.ref, v.party_type, v.party_id, ${partyNameSql("v")} as party, (select concat_ws(' ', first_name, second_name, last_name) from candidates where id = v.candidate_id) as candidate, v.candidate_id, v.description, v.currency,
+      v.agreed_amount as original, coalesce((select sum(j.delta) from obligation_adjustments j where j.obligation_id = v.id and j.kind = 'ADDITIONAL'), 0) as additional, v.amount, v.settled, v.balance, v.recognised_on
     from v_obligations v where v.direction = ${direction} and v.balance > 0 ${f.currency ? sql`and v.currency = ${f.currency}` : sql``} ${appFilter({ from: "", to: "", ...f }, "v.application_id")} order by v.currency, v.balance desc limit ${limit}`);
 }
 /** Payments marked as the agreed advance, confirmed in the period. They are part of "Received", never added to it. */

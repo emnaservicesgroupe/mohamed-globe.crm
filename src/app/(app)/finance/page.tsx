@@ -10,6 +10,7 @@ import { financeOverview, installmentsUntil, monthly, outstanding } from "@/serv
 import { ActionForm, F, Filter, Pop, Save } from "@/ui/client";
 import { Card, day, Empty, Head, Money, Note, str, type SP } from "@/ui/kit";
 import { IncomeForm } from "@/ui/money";
+import { PrintReport } from "@/ui/print-report";
 export const metadata = { title: "Finance" };
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   const { c, t, l } = await staffPage("finance.view");
@@ -18,7 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const of = <T extends { currency: string }>(r: T[]) => r.find((a) => a.currency === cur), v = (a?: string) => <Money v={a ?? "0"} c={cur} />, pm = of(x.pnlMonth), pd = of(x.pnlDay), max = Math.max(1, ...months.flatMap((m) => [Number(m.received), Number(m.paid)]));
   const rows = (dir: "IN" | "OUT") => x.open.filter((r) => r.direction === dir && r.currency === cur);
   const open = (r: { due: string; agreed: string }) => Number(r.due) !== 0 || Number(r.agreed) !== 0; // rows with only an advance are in their own card
-  return <><Head title={t("Finance overview")} sub={t("Every currency stands alone. Nothing is converted or added together.")}>{can(c, "finance.confirm") && <Pop className="btn" label={t("Other income")} title={t("Other income")}><IncomeForm accounts={o.accounts} day={today()} /></Pop>}<Link className="btn" href="/finance/reports">{t("Reports")}</Link><Link className="btn btn-main" href="/finance/payments">{t("Payments")}</Link></Head>
+  return <><Head title={t("Finance overview")} sub={t("Every currency stands alone. Nothing is converted or added together.")}><PrintReport m="company-finance" params={{ period: "month" }} label={t("Print / Report")} />{can(c, "finance.confirm") && <Pop className="btn" label={t("Other income")} title={t("Other income")}><IncomeForm accounts={o.accounts} day={today()} /></Pop>}<Link className="btn" href="/finance/reports">{t("Reports")}</Link><Link className="btn btn-main" href="/finance/payments">{t("Payments")}</Link></Head>
     <div className="no-print mb-4 max-w-40"><Filter name="currency" label={t("Currency")} value={cur} options={o.currencies} /></div>
     {x.pending.length > 0 && <div className="mb-4"><Note><Link className="link" href="/finance/payments?status=PENDING">{t("{n} payments wait for confirmation", { n: x.pending.reduce((a, p) => a + p.n, 0) })}</Link>. {t("They are not counted below.")}</Note></div>}
     <div className="grid gap-4 xl:grid-cols-3">

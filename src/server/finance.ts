@@ -171,6 +171,65 @@ export async function adjustObligation(c: Ctx, id: string, newAmount: string, re
     await fitPlan(tx, c, id);
   });
 }
+/** What invoices already ask for on this amount: live invoices minus issued credit notes. Advance invoices are only a request for a part and do not count. */
+async function invoicedNet(q: Q, obligationId: string) {
+  const [x] = await rows<{ n: string | null }>(q, sql`select coalesce(sum(case when i.type = 'CREDIT_NOTE' then -l.amount else l.amount end), 0) as n from invoice_lines l join invoices i on i.id = l.invoice_id
+    where l.obligation_id = ${obligationId} and ((i.type = 'INVOICE' and i.status in ('DRAFT','ISSUED')) or (i.type = 'CREDIT_NOTE' and i.status = 'ISSUED'))`);
+  return x?.n ?? "0";
+}
+const PRICED = ["SERVICE", "RECRUITMENT_COST", "EMPLOYER_FEE"];
+export type AdditionInput = { obligationId: string; amount: string; reason: string; on?: string | null; idempotencyKey: string };
+/** A new amount agreed later, on top of the original price. The original price stays as it was; the addition keeps its own date, reason and author. It is not money received. */
+export async function addAdditionalAmount(c: Ctx, i: AdditionInput, outer?: Tx) {
+  need(c, "finance.adjust");
+  if (!isPos(i.amount)) throw new AppError("Enter an amount above zero");
+  if (!i.reason?.trim()) throw new AppError("Please write the reason");
+  const on = i.on || today();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(on)) || on > today()) throw new AppError("The date cannot be in the future");
+  if (!i.idempotencyKey || i.idempotencyKey.length < 8) throw new AppError("Please reload the page and try again");
+  const run = async (tx: Tx) => {
+    await tx.select().from(s.obligations).where(eq(s.obligations.id, i.obligationId)).for("update");
+    // A second click waits for the first and then finds it: one click, one record.
+    const [dup] = await tx.select().from(s.obligationAdjustments).where(eq(s.obligationAdjustments.idempotencyKey, i.idempotencyKey));
+    if (dup) return dup;
+    const o = await obligation(tx, i.obligationId);
+    if (PRICED.includes(o.category)) need(c, "finance.price");
+    if (o.candidateId && !outer) await candidateInScope(c, o.candidateId); // a new candidate saved in the same step is checked by its caller
+    if (o.direction !== "IN" || o.status !== "ACTIVE" || o.mode !== "PAID") throw new AppError("An additional amount is added to an open amount owed to us");
+    const [a] = await tx.insert(s.obligationAdjustments).values({ obligationId: o.id, delta: i.amount, reason: i.reason.trim(), effectiveOn: on, kind: "ADDITIONAL", idempotencyKey: i.idempotencyKey, createdBy: c.user.id }).returning();
+    await audit(tx, c, { action: "AMOUNT_ADDED", entity: "obligation", entityId: o.id, summary: `${o.ref}: ${fmt(o.amount, o.currency)} + ${fmt(i.amount, o.currency)} = ${fmt(add(o.amount, i.amount), o.currency)}`, after: { adjustment: a.id, reason: a.reason, on } });
+    await fitPlan(tx, c, o.id);
+    return a;
+  };
+  return outer ? run(outer) : db.transaction(run);
+}
+/** Takes back an additional amount with a new dated row. The first row stays, so the history shows both. */
+export async function reverseAdditionalAmount(c: Ctx, adjustmentId: string, reason: string) {
+  need(c, "finance.adjust");
+  if (!reason?.trim()) throw new AppError("Please write the reason");
+  return db.transaction(async (tx) => {
+    const first = one(await tx.select().from(s.obligationAdjustments).where(and(eq(s.obligationAdjustments.id, adjustmentId), eq(s.obligationAdjustments.kind, "ADDITIONAL"), isNull(s.obligationAdjustments.reverses))));
+    if (!isPos(first.delta)) throw notFound();
+    await tx.select().from(s.obligations).where(eq(s.obligations.id, first.obligationId)).for("update");
+    const [done] = await tx.select({ id: s.obligationAdjustments.id }).from(s.obligationAdjustments).where(eq(s.obligationAdjustments.reverses, first.id));
+    if (done) throw new AppError("This additional amount was already taken back");
+    const o = await obligation(tx, first.obligationId);
+    if (PRICED.includes(o.category)) need(c, "finance.price");
+    if (o.candidateId) await candidateInScope(c, o.candidateId);
+    if (cmp(await invoicedNet(tx, o.id), sub(o.amount, first.delta)) > 0) throw new AppError("An invoice uses this amount. Cancel it or issue a credit note first");
+    const [a] = await tx.insert(s.obligationAdjustments).values({ obligationId: o.id, delta: sub("0", first.delta), reason: reason.trim(), effectiveOn: today(), kind: "ADDITIONAL", reverses: first.id, createdBy: c.user.id }).returning();
+    await audit(tx, c, { action: "AMOUNT_ADDED_REVERSED", entity: "obligation", entityId: o.id, summary: `${o.ref}: - ${fmt(first.delta, o.currency)} (${first.reason})`, after: { adjustment: a.id, reverses: first.id, reason: a.reason } });
+    await fitPlan(tx, c, o.id);
+    return a;
+  });
+}
+/** Every change to the agreed amounts of a candidate, oldest first. */
+export type AmountChange = { id: string; obligation_id: string; ref: string; currency: string; kind: "CORRECTION" | "ADDITIONAL"; delta: string; reason: string; effective_on: string; created_at: string; by: string | null; reverses: string | null; reversed: boolean };
+export const amountChanges = (q: Q, obligationIds: string[]) => (obligationIds.length ? rows<AmountChange>(q, sql`
+  select j.id, j.obligation_id, o.ref, o.currency, j.kind, j.delta, j.reason, j.effective_on, j.created_at, (select name from users where id = j.created_by) as by, j.reverses,
+    exists (select 1 from obligation_adjustments r where r.reverses = j.id) as reversed
+  from obligation_adjustments j join obligations o on o.id = j.obligation_id
+  where j.obligation_id in (${sql.join(obligationIds.map((x) => sql`${x}::uuid`), sql`, `)}) order by j.effective_on, j.created_at`) : Promise.resolve([] as AmountChange[]));
 /* ---------- installments ---------- */
 export type Installment = { id: string; obligation_id: string; no: number; count: number; due_on: string; amount: string; paid: string; remaining: string; currency: string };
 export const plansOf = (q: Q, obligationIds: string[]) => (obligationIds.length ? rows<Installment>(q, sql`select id, obligation_id, no, count, due_on, amount, paid, remaining, currency from v_installments where obligation_id in (${sql.join(obligationIds.map((x) => sql`${x}::uuid`), sql`, `)}) order by obligation_id, no`) : Promise.resolve([]));
@@ -237,7 +296,10 @@ export type PaymentInput = {
   obligationIds?: string[]; applicationId?: string | null; confirmNow?: boolean; /** Keep the rest as an advance instead of paying older amounts. */ onlyListed?: boolean;
   /** A company gives this money for one candidate: it pays only amounts of that candidate, and the rest waits for that candidate. */ forCandidateId?: string | null;
   /** The agreed advance. Only a label: it is counted once, like any payment. */ isAdvance?: boolean;
+  /** What the person paid it as. Only a label: every payment counts once in "paid". */ payType?: PayType | null;
 };
+export const PAY_TYPES = ["ADVANCE", "INSTALLMENT", "ADDITIONAL"] as const;
+export type PayType = (typeof PAY_TYPES)[number];
 export type Payment = typeof s.payments.$inferSelect;
 
 const COMPANY: Party[] = ["AGENCY", "EMPLOYER", "SUPPLIER"];
@@ -269,7 +331,7 @@ export async function recordPayment(c: Ctx, i: PaymentInput, outer?: Tx): Promis
     if (acc.currency !== i.currency) throw new AppError("This cash box or bank account uses another currency");
     const [p] = await tx.insert(s.payments).values({
       number: await nextNumber(tx, "TRX"), direction: i.direction, partyType: i.partyType, partyId: i.partyId || null, partyLabel: i.partyLabel || null, amount: i.amount, currency: i.currency, method: i.method,
-      accountId: i.accountId, paidOn: i.paidOn, bankRef: i.bankRef?.trim() || null, note: i.note?.trim() || null, collectedBy: i.collectedBy || c.user.id, enteredBy: c.user.id, idempotencyKey: i.idempotencyKey, forCandidateId: kid, isAdvance: !!i.isAdvance && i.direction === "IN",
+      accountId: i.accountId, paidOn: i.paidOn, bankRef: i.bankRef?.trim() || null, note: i.note?.trim() || null, collectedBy: i.collectedBy || c.user.id, enteredBy: c.user.id, idempotencyKey: i.idempotencyKey, forCandidateId: kid, isAdvance: (!!i.isAdvance || i.payType === "ADVANCE") && i.direction === "IN", payType: i.direction === "IN" ? (i.payType ?? (i.isAdvance ? "ADVANCE" : null)) : null,
     }).onConflictDoNothing({ target: s.payments.idempotencyKey }).returning();
     if (!p) {
       const old = one(await tx.select().from(s.payments).where(eq(s.payments.idempotencyKey, i.idempotencyKey)));
@@ -298,7 +360,7 @@ export async function recordPayment(c: Ctx, i: PaymentInput, outer?: Tx): Promis
 async function confirmInside(tx: Tx, c: Ctx, id: string) {
   const p = one(await tx.select().from(s.payments).where(eq(s.payments.id, id)).for("update"));
   if (p.status !== "PENDING") throw new AppError("This payment was already handled");
-  const receiptNo = await nextNumber(tx, p.kind === "REFUND" ? "RFD" : p.direction === "IN" ? "RCP" : "PV");
+  const receiptNo = await nextNumber(tx, p.kind === "REFUND" ? "RFD" : p.direction === "IN" ? RECEIPT_PREFIX[p.partyType] ?? "RCP" : "PV");
   const [u] = await tx.update(s.payments).set({ status: "CONFIRMED", confirmedBy: c.user.id, confirmedAt: new Date(), receiptNo }).where(eq(s.payments.id, id)).returning();
   await audit(tx, c, { action: "PAYMENT_CONFIRMED", entity: "payment", entityId: id, summary: `${u.number} → ${receiptNo} ${fmt(u.amount, u.currency)}` });
   const kid = u.forCandidateId ?? (u.partyType === "CANDIDATE" ? u.partyId : null);
@@ -306,6 +368,9 @@ async function confirmInside(tx: Tx, c: Ctx, id: string) {
   if (u.enteredBy !== c.user.id) await notify(tx, [u.enteredBy], "Payment {number} was confirmed", `/finance/payments/${id}`, { number: u.number });
   return u;
 }
+/** Every party has its own receipt and invoice numbers: candidate, agency, employer and recruitment company documents never share a sequence. */
+export const RECEIPT_PREFIX: Partial<Record<Party, string>> = { CANDIDATE: "RCC", AGENCY: "RCA", EMPLOYER: "RCE", SUPPLIER: "RCS" };
+export const INVOICE_PREFIX: Partial<Record<Party, string>> = { CANDIDATE: "INC", AGENCY: "INA", EMPLOYER: "INE" };
 export async function confirmPayment(c: Ctx, id: string) { need(c, "finance.confirm"); return db.transaction((tx) => confirmInside(tx, c, id)); }
 export async function closePayment(c: Ctx, id: string, to: "REJECTED" | "REVERSED", reason: string) {
   need(c, "finance.confirm");
@@ -315,6 +380,26 @@ export async function closePayment(c: Ctx, id: string, to: "REJECTED" | "REVERSE
     if (!p) throw new AppError("This payment was already handled");
     await audit(tx, c, { action: `PAYMENT_${to}`, entity: "payment", entityId: id, summary: `${p.number} ${fmt(p.amount, p.currency)}`, after: { reason } });
     await notify(tx, [p.enteredBy === c.user.id ? null : p.enteredBy], to === "REJECTED" ? "Payment {number} was rejected" : "Payment {number} was reversed", `/finance/payments/${id}`, { number: p.number });
+  });
+}
+export type Correction = { amount: string; paidOn: string; method: PaymentInput["method"]; accountId: string; bankRef?: string | null; note?: string | null; payType?: PayType | null; reason: string; idempotencyKey: string };
+/** A wrong amount, date, method or reference: the payment is reversed (or rejected while it waits) and the right one is entered
+ * in the same step, against the same amounts owed. Nothing is deleted; both payments and the reason stay in the history. */
+export async function correctPayment(c: Ctx, id: string, i: Correction) {
+  need(c, "finance.confirm");
+  if (!i.reason?.trim()) throw new AppError("Please write the reason");
+  return db.transaction(async (tx) => {
+    const p = one(await tx.select().from(s.payments).where(eq(s.payments.id, id)).for("update"));
+    const [done] = await tx.select().from(s.payments).where(eq(s.payments.idempotencyKey, i.idempotencyKey));
+    if (done) return done; // the same form sent twice
+    if (p.kind !== "PAYMENT" || !["PENDING", "CONFIRMED"].includes(p.status)) throw new AppError("This payment was already handled");
+    const to = p.status === "CONFIRMED" ? "REVERSED" : "REJECTED";
+    const obligationIds = (await tx.select({ id: s.allocations.obligationId }).from(s.allocations).where(eq(s.allocations.paymentId, id))).map((x) => x.id);
+    await tx.update(s.payments).set({ status: to, closedBy: c.user.id, closedAt: new Date(), closeReason: `Corrected: ${i.reason.trim()}` }).where(eq(s.payments.id, id));
+    const n = await recordPayment(c, { direction: p.direction, partyType: p.partyType as Party, partyId: p.partyId, partyLabel: p.partyLabel, forCandidateId: p.forCandidateId, amount: i.amount, currency: p.currency as Currency, method: i.method, accountId: i.accountId, paidOn: i.paidOn, bankRef: i.bankRef, note: i.note ?? p.note, payType: i.payType ?? (p.payType as PayType | null), isAdvance: p.isAdvance && !i.payType, collectedBy: p.collectedBy, idempotencyKey: i.idempotencyKey, obligationIds, onlyListed: obligationIds.length > 0, confirmNow: p.status === "CONFIRMED" }, tx);
+    await tx.update(s.payments).set({ replaces: p.id }).where(eq(s.payments.id, n.id));
+    await audit(tx, c, { action: "PAYMENT_CORRECTED", entity: "payment", entityId: id, summary: `${p.number} ${fmt(p.amount, p.currency)} → ${n.number} ${fmt(n.amount, n.currency)}`, before: p, after: { replacement: n.id, reason: i.reason.trim() } });
+    return n;
   });
 }
 /** Real money going back. It can never be more than what was really received. */
@@ -392,7 +477,20 @@ export async function paymentDetail(c: Ctx, id: string) {
   const who = await db.select({ id: s.users.id, name: s.users.name }).from(s.users).where(inArray(s.users.id, [p.collectedBy, p.enteredBy, p.confirmedBy, p.closedBy].filter((x): x is string => !!x)));
   const name = (x: string | null) => who.find((w) => w.id === x)?.name ?? "—";
   const [account] = await db.select().from(s.accounts).where(eq(s.accounts.id, p.accountId));
-  return { payment: p, parts, unallocated, returned, forCandidate: p.forCandidateId ? await partyName(db, "CANDIDATE", p.forCandidateId) : null, party: await partyName(db, p.partyType, p.partyId, p.partyLabel), account: account?.name ?? "—", collectedBy: name(p.collectedBy), enteredBy: name(p.enteredBy), confirmedBy: name(p.confirmedBy), closedBy: name(p.closedBy) };
+  // For the payer's own amounts only: price, additional amounts, what was paid before this payment and what is left after it.
+  const own = [...new Set(parts.filter((x) => x.own).map((x) => x.obligationId))], seen = p.confirmedAt ?? new Date();
+  const statement = own.length && p.direction === "IN" && p.kind === "PAYMENT" ? (await rows<{ original: string; additional: string; total: string; adv: string; inst: string; other: string; now: string }>(db, sql`
+    with ob as (select id, agreed_amount from obligations where id in (${sql.join(own.map((x) => sql`${x}::uuid`), sql`, `)})),
+    pay as (select l.amount, x.id, x.is_advance, x.pay_type, x.paid_on, x.created_at from allocations l join payments x on x.id = l.payment_id where l.obligation_id in (select id from ob) and x.status = 'CONFIRMED' and x.kind = 'PAYMENT')
+    select (select sum(agreed_amount) from ob) as original,
+      coalesce((select sum(delta) from obligation_adjustments j where j.obligation_id in (select id from ob) and j.kind = 'ADDITIONAL' and j.created_at <= ${seen}), 0) as additional,
+      (select sum(agreed_amount) from ob) + coalesce((select sum(delta) from obligation_adjustments j where j.obligation_id in (select id from ob) and j.created_at <= ${seen}), 0) as total,
+      coalesce((select sum(amount) from pay where id <> ${id} and (paid_on, created_at) < (${p.paidOn}::date, ${p.createdAt}) and (is_advance or pay_type = 'ADVANCE')), 0) as adv,
+      coalesce((select sum(amount) from pay where id <> ${id} and (paid_on, created_at) < (${p.paidOn}::date, ${p.createdAt}) and not is_advance and pay_type = 'INSTALLMENT'), 0) as inst,
+      coalesce((select sum(amount) from pay where id <> ${id} and (paid_on, created_at) < (${p.paidOn}::date, ${p.createdAt}) and not is_advance and pay_type is distinct from 'INSTALLMENT' and pay_type is distinct from 'ADVANCE'), 0) as other,
+      coalesce((select sum(l.amount) from allocations l where l.payment_id = ${id} and l.obligation_id in (select id from ob)), 0) as now`))[0] : null;
+  const sofar = statement ? (() => { const before = add(statement.adv, statement.inst, statement.other), after = add(before, statement.now); return { ...statement, before, after, remaining: sub(statement.total, after) }; })() : null;
+  return { payment: p, sofar, parts, unallocated, returned, forCandidate: p.forCandidateId ? await partyName(db, "CANDIDATE", p.forCandidateId) : null, party: await partyName(db, p.partyType, p.partyId, p.partyLabel), account: account?.name ?? "—", collectedBy: name(p.collectedBy), enteredBy: name(p.enteredBy), confirmedBy: name(p.confirmedBy), closedBy: name(p.closedBy) };
 }
 
 /* ================= accounts of one candidate / one business ================= */
@@ -414,19 +512,26 @@ export async function candidateAccount(c: Ctx, candidateId: string) {
   const visible = c.staff ? (can(c, "finance.view") ? all : all.filter((o) => o.partyType !== "EMPLOYER")) : all.filter((o) => (c.user.agencyId ? o.partyType === "AGENCY" && o.partyId === c.user.agencyId : o.partyType === "CANDIDATE"));
   const apps = await db.select().from(s.applications).where(eq(s.applications.candidateId, candidateId)).orderBy(asc(s.applications.createdAt));
   // Staff without a money right see no money at all.
-  if (c.staff && !can(c, "finance.record") && !can(c, "finance.view")) return { hidden: true, summary: [], obligations: [], applications: apps, missing: [], payments: [], credit: [], plans: [], costs: false, profit: [] };
+  if (c.staff && !can(c, "finance.record") && !can(c, "finance.view")) return { hidden: true, summary: [], obligations: [], applications: apps, missing: [], payments: [], credit: [], plans: [], costs: false, profit: [], changes: [] as AmountChange[] };
   const missing = apps.filter((a) => !["REJECTED", "CANCELLED"].includes(a.stage)).flatMap((a) => chargesFor(a).filter((x) => (x.direction === "IN" || costs) && (x.key !== "employer" || can(c, "finance.view")) && !all.some((o) => o.applicationId === a.id && o.partyType === x.partyType && o.category === x.category && o.status === "ACTIVE")).map((x) => ({ applicationId: a.id, ref: a.ref, party: x.key })));
-  const pays = await rows<{ id: string; number: string; receipt_no: string | null; direction: string; kind: string; amount: string; part: string; currency: string; paid_on: string; method: string; status: string; party_type: Party; party_id: string | null; party: string; own: boolean; is_advance: boolean; bank_ref: string | null; note: string | null; entered: string | null; created_at: string }>(db, sql`
-    select p.id, p.number, p.receipt_no, p.direction, p.kind, p.amount, p.party_id, p.is_advance, p.bank_ref, p.note, p.created_at, (select name from users where id = p.entered_by) as entered, bool_or(o.party_type = 'CANDIDATE') as own, sum(l.amount) as part, p.currency, p.paid_on, p.method, p.status, p.party_type, ${partyNameSql("p")} as party
-    from payments p join allocations l on l.payment_id = p.id join obligations o on o.id = l.obligation_id
-    where o.candidate_id = ${candidateId} ${costs ? sql`` : sql`and o.direction = 'IN'`} group by p.id order by p.paid_on desc, p.created_at desc`);
+  const pays = await rows<{ id: string; number: string; receipt_no: string | null; direction: string; kind: string; amount: string; part: string; currency: string; paid_on: string; method: string; status: string; party_type: Party; party_id: string | null; party: string; own: boolean; is_advance: boolean; bank_ref: string | null; note: string | null; entered: string | null; created_at: string; unlinked: boolean; pay_type: string | null }>(db, sql`
+    select p.id, p.number, p.receipt_no, p.direction, p.kind, p.amount, p.party_id, p.is_advance, p.pay_type, p.bank_ref, p.note, p.created_at, (select name from users where id = p.entered_by) as entered,
+      coalesce(bool_or(o.party_type = 'CANDIDATE'), false) or (p.party_type = 'CANDIDATE' and p.party_id = ${candidateId}) as own,
+      count(o.id) = 0 as unlinked, case when count(o.id) = 0 then p.amount else sum(l.amount) filter (where o.id is not null) end as part,
+      p.currency, p.paid_on, p.method, p.status, p.party_type, ${partyNameSql("p")} as party
+    from payments p left join allocations l on l.payment_id = p.id left join obligations o on o.id = l.obligation_id and o.candidate_id = ${candidateId} ${costs ? sql`` : sql`and o.direction = 'IN'`}
+    where p.id in (select l2.payment_id from allocations l2 join obligations o2 on o2.id = l2.obligation_id where o2.candidate_id = ${candidateId} ${costs ? sql`` : sql`and o2.direction = 'IN'`})
+       or (p.party_type = 'CANDIDATE' and p.party_id = ${candidateId}) or (p.for_candidate_id = ${candidateId} ${costs ? sql`` : sql`and p.direction = 'IN'`})
+    group by p.id order by p.paid_on desc, p.created_at desc`);
   const credit = c.staff ? (await waitingAdvances(db, sql`(p.party_type = 'CANDIDATE' and p.party_id = ${candidateId}) or p.for_candidate_id = ${candidateId}`)).filter((x) => costs || x.direction === "IN") : [], plans = await plansOf(db, visible.map((o) => o.id));
   // The person's own amounts, per currency: agreed, paid (advance and the rest), waiting, remaining. Only confirmed money counts.
-  const summary = await rows<{ currency: string; agreed: string; paid: string; advance: string; pending: string; balance: string }>(db, sql`
-    select v.currency, sum(v.amount) as agreed, sum(v.settled) as paid, sum(v.pending) as pending, sum(v.balance) as balance,
-      coalesce((select sum(l.amount) from allocations l join payments p on p.id = l.payment_id join obligations o on o.id = l.obligation_id where o.candidate_id = ${candidateId} and o.party_type = 'CANDIDATE' and o.direction = 'IN' and o.status = 'ACTIVE' and o.currency = v.currency and p.status = 'CONFIRMED' and p.is_advance), 0) as advance
+  const summary = await rows<{ currency: string; original: string; additional: string; agreed: string; paid: string; advance: string; installments: string; pending: string; balance: string }>(db, sql`
+    select v.currency, sum(v.agreed_amount) as original, sum(v.amount) as agreed, sum(v.settled) as paid, sum(v.pending) as pending, sum(v.balance) as balance,
+      coalesce((select sum(j.delta) from obligation_adjustments j join obligations o on o.id = j.obligation_id where o.candidate_id = ${candidateId} and o.party_type = 'CANDIDATE' and o.direction = 'IN' and o.status = 'ACTIVE' and o.mode = 'PAID' and o.currency = v.currency and j.kind = 'ADDITIONAL'), 0) as additional,
+      coalesce((select sum(l.amount) from allocations l join payments p on p.id = l.payment_id join obligations o on o.id = l.obligation_id where o.candidate_id = ${candidateId} and o.party_type = 'CANDIDATE' and o.direction = 'IN' and o.status = 'ACTIVE' and o.currency = v.currency and p.status = 'CONFIRMED' and p.is_advance), 0) as advance,
+      coalesce((select sum(l.amount) from allocations l join payments p on p.id = l.payment_id join obligations o on o.id = l.obligation_id where o.candidate_id = ${candidateId} and o.party_type = 'CANDIDATE' and o.direction = 'IN' and o.status = 'ACTIVE' and o.currency = v.currency and p.status = 'CONFIRMED' and not p.is_advance and p.pay_type = 'INSTALLMENT'), 0) as installments
     from v_obligations v where v.candidate_id = ${candidateId} and v.party_type = 'CANDIDATE' and v.direction = 'IN' and v.status = 'ACTIVE' and v.mode = 'PAID' group by 1 order by 1`);
-  return { hidden: false, summary: c.staff || !c.user.agencyId ? summary : [], obligations: visible, applications: apps, missing, payments: c.staff ? pays : pays.filter((p) => (c.user.agencyId ? p.party_type === "AGENCY" && p.party_id === c.user.agencyId : p.own)), credit, plans, costs, profit: costs ? profitOf(visible) : [] };
+  return { hidden: false, summary: c.staff || !c.user.agencyId ? summary : [], obligations: visible, applications: apps, missing, payments: c.staff ? pays : pays.filter((p) => (c.user.agencyId ? p.party_type === "AGENCY" && p.party_id === c.user.agencyId : p.own)), credit, plans, costs, profit: costs ? profitOf(visible) : [], changes: c.staff || !c.user.agencyId ? await amountChanges(db, visible.filter((o) => o.partyType === "CANDIDATE").map((o) => o.id)) : [] };
 }
 export function profitOf(list: ObligationRow[]) {
   const cur = [...new Set(list.map((o) => o.currency))].sort();
@@ -471,9 +576,11 @@ export async function draftInvoice(c: Ctx, obligationIds: string[], opts: { dueD
     const f = list[0];
     if (list.some((o) => o.direction !== "IN" || o.status !== "ACTIVE" || !isPos(o.amount))) throw new AppError("Only an open amount owed to us can be invoiced");
     if (list.some((o) => o.partyId !== f.partyId || o.currency !== f.currency)) throw new AppError("One invoice has one customer and one currency");
-    for (const o of list) await assertNotInvoiced(tx, o.id);
+    // Only the part no invoice asks for yet: after an additional amount, the new invoice asks for that amount only.
+    const open = await Promise.all(list.map(async (o) => { const done = await invoicedNet(tx, o.id); return { o, rest: sub(o.amount, done), extra: isPos(done) }; }));
+    if (open.some((x) => !isPos(x.rest))) throw new AppError("An invoice uses this amount. Cancel it or issue a credit note first");
     const [inv] = await tx.insert(s.invoices).values({ partyType: f.partyType, partyId: f.partyId!, candidateId: list.every((o) => o.candidateId === f.candidateId) ? f.candidateId : null, currency: f.currency, dueDate: opts.dueDate || null, notes: opts.notes || null, createdBy: c.user.id }).returning();
-    await tx.insert(s.invoiceLines).values(list.map((o, sort) => ({ invoiceId: inv.id, obligationId: o.id, description: o.description, amount: o.amount, sort })));
+    await tx.insert(s.invoiceLines).values(open.map((x, sort) => ({ invoiceId: inv.id, obligationId: x.o.id, description: x.extra ? `${x.o.description} · Additional amount` : x.o.description, amount: x.rest, sort })));
     await audit(tx, c, { action: "INVOICE_DRAFTED", entity: "invoice", entityId: inv.id, after: { obligations: list.map((o) => o.ref) } });
     return inv;
   });
@@ -520,8 +627,8 @@ export async function issueInvoice(c: Ctx, id: string) {
     const inv = one(await tx.select().from(s.invoices).where(eq(s.invoices.id, id)).for("update"));
     if (inv.status !== "DRAFT") throw new AppError("This invoice was already issued");
     const lines = await tx.select().from(s.invoiceLines).where(eq(s.invoiceLines.invoiceId, id));
-    for (const l of lines) { const o = await obligation(tx, l.obligationId); if (o.status !== "ACTIVE" || (inv.type === "ADVANCE" ? cmp(l.amount, o.amount) > 0 : cmp(o.amount, l.amount) !== 0)) throw new AppError("The agreed amount changed. Create a new draft"); }
-    const [r] = await tx.update(s.invoices).set({ status: "ISSUED", number: await nextNumber(tx, "INV"), issueDate: today(), issuedAt: new Date(), issuedBy: c.user.id, snapshot: await snapshotFor(tx, c, inv) }).where(eq(s.invoices.id, id)).returning();
+    for (const l of lines) { const o = await obligation(tx, l.obligationId); if (o.status !== "ACTIVE" || (inv.type === "ADVANCE" ? cmp(l.amount, o.amount) > 0 : cmp(o.amount, await invoicedNet(tx, o.id)) !== 0)) throw new AppError("The agreed amount changed. Create a new draft"); }
+    const [r] = await tx.update(s.invoices).set({ status: "ISSUED", number: await nextNumber(tx, INVOICE_PREFIX[inv.partyType] ?? "INV"), issueDate: today(), issuedAt: new Date(), issuedBy: c.user.id, snapshot: await snapshotFor(tx, c, inv) }).where(eq(s.invoices.id, id)).returning();
     await audit(tx, c, { action: "INVOICE_ISSUED", entity: "invoice", entityId: id, summary: r.number! });
     return r;
   });
@@ -567,10 +674,25 @@ export async function invoiceDetail(c: Ctx, id: string) {
     from invoice_lines l join v_obligations v on v.id = l.obligation_id left join candidates k on k.id = v.candidate_id where l.invoice_id = ${id} order by l.sort`);
   const credits = await rows<{ id: string; number: string; total: string }>(db, sql`select i.id, i.number, sum(l.amount) as total from invoices i join invoice_lines l on l.invoice_id = i.id where i.credits_invoice_id = ${id} group by i.id`);
   // An advance invoice asks for a part: only money up to that part counts as received on it.
-  const part = inv.type === "ADVANCE", total = add(...lines.map((l) => l.amount)), credited = add(...credits.map((x) => x.total)), received = add(...lines.map((l) => (part ? min(l.settled, l.amount) : l.settled)));
+  // Money pays the earliest invoice of an amount first, so two invoices of one amount never both count the same money.
+  const before = await rows<{ id: string; n: string }>(db, sql`select l.id, coalesce((select sum(x.amount) from invoice_lines x join invoices i2 on i2.id = x.invoice_id
+      where x.obligation_id = l.obligation_id and x.id <> l.id and i2.type = 'INVOICE' and i2.status in ('DRAFT','ISSUED') and i2.created_at < ${inv.createdAt}), 0) as n,
+      coalesce((select count(*) from invoice_lines x join invoices i2 on i2.id = x.invoice_id where x.obligation_id = l.obligation_id and x.id <> l.id and i2.type = 'INVOICE' and i2.status in ('DRAFT','ISSUED')), 0) as others
+    from invoice_lines l where l.invoice_id = ${id}`) as { id: string; n: string; others?: string }[];
+  const shared = new Map(before.map((b) => [b.id, b]));
+  const got = (l: (typeof lines)[number]) => { const b = shared.get(l.id); if (!b || !Number(b.others)) return l.settled; const v = sub(l.settled, b.n); return isPos(v) ? min(v, l.amount) : "0"; };
+  const part = inv.type === "ADVANCE", total = add(...lines.map((l) => l.amount)), credited = add(...credits.map((x) => x.total)), received = add(...lines.map((l) => (part ? min(l.settled, l.amount) : got(l))));
   const ob = await getObligations(db, sql`v.id in (${sql.join([...new Set(lines.map((l) => l.obligationId)), "00000000-0000-0000-0000-000000000000"].map((x) => sql`${x}::uuid`), sql`, `)})`), agreed = { total: add(...ob.map((o) => o.amount)), settled: add(...ob.map((o) => o.settled)), balance: add(...ob.map((o) => o.balance)) };
   const snapshot = inv.snapshot ?? (await snapshotFor(db, c, inv));
-  return { invoice: inv, lines, credits, total, credited, received, balance: sub(sub(total, credited), received), snapshot, agreed };
+  // The whole account of these amounts: original price, additional amounts, corrections, payments and what is left.
+  const ids = ob.map((o) => o.id), changes = await amountChanges(db, ids);
+  const sum = (f: (x: AmountChange) => boolean) => add(...changes.filter(f).map((x) => x.delta));
+  const statement = { original: add(...ob.map((o) => o.agreedAmount)), additional: sum((x) => x.kind === "ADDITIONAL"), corrections: sum((x) => x.kind === "CORRECTION"), total: agreed.total, paid: agreed.settled, balance: agreed.balance,
+    additions: changes.filter((x) => x.kind === "ADDITIONAL"),
+    payments: ids.length ? await rows<{ number: string; receipt_no: string | null; paid_on: string; amount: string; method: string; is_advance: boolean; pay_type: string | null }>(db, sql`
+      select p.number, p.receipt_no, p.paid_on, sum(case p.kind when 'PAYMENT' then l.amount else -l.amount end) as amount, p.method, p.is_advance, p.pay_type from allocations l join payments p on p.id = l.payment_id
+      where p.status = 'CONFIRMED' and l.obligation_id in (${sql.join(ids.map((x) => sql`${x}::uuid`), sql`, `)}) group by p.id order by p.paid_on, p.created_at`) : [] };
+  return { invoice: inv, lines, credits, total, credited, received, balance: sub(sub(total, credited), received), snapshot, agreed, statement };
 }
 
 /* ================= expenses ================= */

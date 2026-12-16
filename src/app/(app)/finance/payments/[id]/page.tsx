@@ -6,7 +6,7 @@ import { db } from "@/db";
 import * as L from "@/lib/labels";
 import { can, today } from "@/server/core";
 import { options } from "@/server/lists";
-import { ReturnAdvanceForm } from "@/ui/money";
+import { CorrectPaymentForm, ReturnAdvanceForm } from "@/ui/money";
 import { documentsOf } from "@/server/files";
 import { getObligations, paymentDetail } from "@/server/finance";
 import { Act, ActionForm, F, Pop, Save, Upload } from "@/ui/client";
@@ -18,7 +18,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return <><Head title={<><span className="num">{p.receiptNo ?? p.number}</span> · <Money v={p.amount} c={p.currency} /></>} sub={<span className="flex items-center gap-2">{t(p.kind === "REFUND" ? "Refund" : p.direction === "IN" ? "Received from" : "Paid to")} {d.party}<Status t={t} code={p.status} map={L.MONEY_STATUS} /></span>}>
       <a className="btn" target="_blank" rel="noreferrer" href={`/api/pdf/receipt/${id}`}>{t("Open the PDF")}</a>
       {p.status === "PENDING" && confirm && <><Act action={confirmPaymentAction} data={{ id }} className="btn btn-main">{t("Confirm")}</Act><Act action={closePaymentAction} data={{ id, to: "REJECTED" }} className="btn btn-red" reason={t("Reject this payment")}>{t("Reject")}</Act></>}
+      {["PENDING", "CONFIRMED"].includes(p.status) && p.kind === "PAYMENT" && confirm && Number(d.returned) === 0 && <Pop wide className="btn" label={t("Correct")} title={`${t("Correct")} ${p.receiptNo ?? p.number}`}><CorrectPaymentForm id={id} currency={p.currency} amount={p.amount} day={p.paidOn} today={today()} method={p.method} bankRef={p.bankRef} payType={p.payType} accounts={(await options(t, l)).accounts} /></Pop>}
       {p.status === "CONFIRMED" && confirm && <Act action={closePaymentAction} data={{ id, to: "REVERSED" }} className="btn btn-red" reason={t("Reverse this payment (it was entered by mistake)")}>{t("Reverse")}</Act>}</Head>
+    {p.replaces && <div className="mb-4"><Note tone="blue">{t("This corrects an earlier payment")}: <Link className="link" href={`/finance/payments/${p.replaces}`}>{t("Open the old payment")}</Link></Note></div>}
     {p.closeReason && <div className="mb-4"><Note tone="red">{t(L.MONEY_STATUS[p.status])}: {p.closeReason} · {d.closedBy} · {time(p.closedAt, l)}</Note></div>}
     <div className="grid gap-4 lg:grid-cols-3"><Card title={t("Used for")} className="lg:col-span-2">{d.parts.length ? <div className="scroll-x"><table className="tbl"><thead><tr><th>{t("For")}</th><th>{t("Candidate")}</th><th className="!text-end">{t("Amount")}</th><th className="!text-end">{t("Balance now")}</th></tr></thead><tbody>{d.parts.map((x) => <tr key={x.obligationId}><td>{x.description}<div className="num text-xs text-mute">{x.ref}</div></td><td>{x.candidate || "—"} <span className="num text-xs text-mute">{x.candidateRef}</span></td><td className="text-end"><Money v={x.amount} c={p.currency} /></td><td className="text-end"><Money v={x.balance} c={p.currency} /></td></tr>)}</tbody></table></div> : <p className="text-mute">{t(p.refundOf ? "An unused advance that was given back." : "Nothing yet: the whole amount is an advance.")}</p>}
       {Number(d.unallocated) > 0 && <div className="mt-3"><Note tone="blue">{t("Advance, not used yet")}: <Money v={d.unallocated} c={p.currency} strong />{d.forCandidate && <> · {t("For candidate")}: {d.forCandidate}</>}</Note></div>}

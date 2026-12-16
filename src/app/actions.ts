@@ -16,6 +16,7 @@ import * as M from "@/server/mail";
 import * as P from "@/server/people";
 import * as S from "@/server/sharing";
 import * as R from "@/server/requests";
+import * as RE from "@/server/report-engine";
 import { requireUser } from "@/server/auth";
 import { decideAction } from "@/server/tools";
 import { finish, open, signed, Form as FormReader, type Form, type Result } from "./form";
@@ -54,6 +55,7 @@ export const candidateAction = signed(async (c, f) => {
     const r = await I.registerCandidate(c, {
       candidate: candidateFrom(f), allowSimilar: f.b("allowSimilar"), professions, key: f.s("idempotencyKey"),
       application: f.s("destination") ? { destination: f.s("destination"), serviceId: f.n("serviceId"), special: cur ? { amount: f.amount("plan_amount", cur), currency: cur, reason: f.s("planReason"), advance: f.amount("plan_advance", cur, true) || null } : undefined } : null,
+      addition: f.s("add_amount") ? { amount: f.amount("add_amount", f.cur("add_currency")), reason: f.s("add_reason") } : null,
       payment: currency ? { ...payFields(f, currency), currency, isAdvance: f.b("isAdvance") } : null,
     });
     return { go: `/candidates/${r.candidate.id}?tab=money` };
@@ -117,7 +119,9 @@ export const decisionAction = open(async (f) => { const g = await S.gate(f.s("to
 export const unsubscribeAction = open(async (f) => { await M.unsubscribe(f.s("token")); return { ok: "You will not receive these e-mails any more" }; });
 
 /* ================= money ================= */
-const payFields = (f: Form, cur: Currency) => ({ amount: f.amount("amount", cur), method: f.s("method") as F.PaymentInput["method"], accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.n("bankRef"), note: f.n("note"), collectedBy: f.n("collectedBy"), idempotencyKey: f.s("idempotencyKey"), confirmNow: f.b("confirmNow") });
+const payFields = (f: Form, cur: Currency) => ({ amount: f.amount("amount", cur), method: f.s("method") as F.PaymentInput["method"], accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.n("bankRef"), note: f.n("note"), collectedBy: f.n("collectedBy"), idempotencyKey: f.s("idempotencyKey"), confirmNow: f.b("confirmNow"), payType: payType(f) });
+/** The kind of payment the person chose; the older "this is the advance" box still works. */
+const payType = (f: Form): F.PayType | null => { const v = f.s("payType"); return (F.PAY_TYPES as readonly string[]).includes(v) ? (v as F.PayType) : f.b("isAdvance") ? "ADVANCE" : null; };
 async function accountCurrency(id: string) { const [a] = z.uuid().safeParse(id).success ? await db.select().from(s.accounts).where(eq(s.accounts.id, id)) : []; if (!a) throw new AppError("Choose the cash box or bank account"); return a.currency; }
 export const paymentAction = signed(async (c, f) => {
   const currency = await accountCurrency(f.s("accountId"));
@@ -126,15 +130,32 @@ export const paymentAction = signed(async (c, f) => {
 });
 export const payObligationAction = signed(async (c, f) => { await F.payObligation(c, f.s("id"), payFields(f, await accountCurrency(f.s("accountId")))); return {}; });
 export const confirmPaymentAction = signed(async (c, f) => { await F.confirmPayment(c, f.s("id")); return {}; });
+/** A wrong amount, date, method or reference: the old payment is reversed and the right one entered in one step; both stay in the history. */
+export const correctPaymentAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); const n = await F.correctPayment(c, f.s("id"), { amount: f.amount("amount", cur), method: f.s("method") as F.PaymentInput["method"], accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.n("bankRef"), note: f.n("note"), payType: payType(f), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey") }); return { ok: n.receiptNo ?? n.number, go: f.b("stay") ? undefined : `/finance/payments/${n.id}` }; });
 export const closePaymentAction = signed(async (c, f) => { await F.closePayment(c, f.s("id"), f.s("to") as "REJECTED", f.s("reason")); return {}; });
 export const refundAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); await F.refund(c, { obligationId: f.s("obligationId"), amount: f.amount("amount", cur), method: f.s("method") as "CASH", accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.s("bankRef"), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey"), payer: f.n("payer") }); return {}; });
 export const returnAdvanceAction = signed(async (c, f) => { const cur = await accountCurrency(f.s("accountId")); await F.returnAdvance(c, { paymentId: f.s("paymentId"), amount: f.amount("amount", cur), method: f.s("method") as "CASH", accountId: f.s("accountId"), paidOn: f.s("paidOn") || today(), bankRef: f.n("bankRef"), reason: f.s("reason"), idempotencyKey: f.s("idempotencyKey") }); return {}; });
 export const planAction = signed(async (c, f) => {
   const cur = f.cur(), days = f.all("partOn"), parts = f.all("partAmount");
+  if (!f.b("remove") && !days.length) throw new AppError("Divide the amount first: choose the number of installments and the first date");
   await F.savePlan(c, f.s("id"), f.b("remove") ? [] : days.map((dueOn, i) => { const amount = parseAmount(parts[i], cur); if (!amount) throw new AppError("Every installment must be above zero"); return { dueOn, amount }; }));
   return {};
 });
 export const creditAction = signed(async (c, f) => { await F.allocateCredit(c, f.s("paymentId"), f.s("obligationId"), f.amount("amount", f.cur())); return {}; });
+export const saveReportAction = signed(async (c, f) => {
+  let params: Record<string, string> = {};
+  try { const v = JSON.parse(f.s("params") || "{}"); if (v && typeof v === "object" && !Array.isArray(v)) params = Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string>; } catch { throw new AppError("Please reload the page and try again"); }
+  const r = await RE.saveReport(c, { name: f.s("name"), module: f.s("module"), params, shared: f.b("shared") });
+  return { ok: "The report was saved", go: `/reports/run?${new URLSearchParams({ ...r.params, m: r.module, saved: r.id })}` };
+});
+export const removeReportAction = signed(async (c, f) => { await RE.removeReport(c, f.s("id")); return { ok: "The saved report was removed" }; });
+export const additionalAmountAction = signed(async (c, f) => {
+  const [o] = await db.select({ currency: s.obligations.currency }).from(s.obligations).where(eq(s.obligations.id, z.uuid().safeParse(f.s("obligationId")).success ? f.s("obligationId") : "00000000-0000-0000-0000-000000000000"));
+  if (!o) throw new AppError("Choose the agreement");
+  await F.addAdditionalAmount(c, { obligationId: f.s("obligationId"), amount: f.amount("amount", o.currency), reason: f.s("reason"), on: f.n("on"), idempotencyKey: f.s("idempotencyKey") });
+  return { ok: "The additional amount was added" };
+});
+export const reverseAdditionalAction = signed(async (c, f) => { await F.reverseAdditionalAmount(c, f.s("id"), f.s("reason")); return { ok: "The additional amount was taken back" }; });
 export const adjustAction = signed(async (c, f) => { await F.adjustObligation(c, f.s("id"), f.amount("amount", f.cur()), f.s("reason")); return {}; });
 export const cancelObligationAction = signed(async (c, f) => { await F.cancelObligation(c, f.s("id"), f.s("reason")); return {}; });
 export const draftInvoiceAction = signed(async (c, f) => { const i = await F.draftInvoice(c, f.list("obligationIds"), { dueDate: f.n("dueDate") }); return { go: `/finance/invoices/${i.id}` }; });

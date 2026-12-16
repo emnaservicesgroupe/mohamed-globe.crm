@@ -66,7 +66,7 @@ describe("acceptance tests", () => {
   it("5. the invoice and the receipts carry the right amounts and the candidate", async () => {
     const inv = await F.draftInvoice(clerk, [ob]); await F.issueInvoice(clerk, inv.id);
     const d = await F.invoiceDetail(clerk, inv.id), k = (await db.select().from(s.candidates).where(eq(s.candidates.id, kid)))[0];
-    expect([n(d.total), n(d.received), n(d.balance)]).toEqual([1800, 1800, 0]); expect(d.invoice.number).toMatch(/^INV-/); expect(d.lines[0].candidateRef).toBe(k.ref); expect(d.lines[0].candidate).toContain("Acceptance"); expect(d.snapshot.party.name).toContain("Acceptance");
+    expect([n(d.total), n(d.received), n(d.balance)]).toEqual([1800, 1800, 0]); expect(d.invoice.number).toMatch(/^IN[CAE]-/); expect(d.lines[0].candidateRef).toBe(k.ref); expect(d.lines[0].candidate).toContain("Acceptance"); expect(d.snapshot.party.name).toContain("Acceptance");
     expect((await F.draftInvoice(clerk, [ob]).catch((e: Error) => e.message))).toMatch(/invoice uses this amount/);
     expect((await invoicePdf(clerk, inv.id, t)).data.subarray(0, 5).toString()).toBe("%PDF-");
     for (const p of (await F.candidateAccount(clerk, kid)).payments) { const r = await F.paymentDetail(clerk, p.id); expect(r.parts[0].candidateRef).toBe(k.ref); expect((await receiptPdf(clerk, p.id, t)).data.subarray(0, 5).toString()).toBe("%PDF-"); }

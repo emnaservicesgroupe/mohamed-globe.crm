@@ -291,9 +291,12 @@ export async function saveInterview(c: Ctx, applicationId: string, raw: unknown,
   const a = await applicationInScope(c, applicationId), i = parse(interviewInput, raw);
   if (i.status === "SCHEDULED" && !i.startsAt) throw new AppError("Choose the date and time");
   return db.transaction(async (tx) => {
-    const [r] = id ? await tx.update(s.interviews).set(i).where(and(eq(s.interviews.id, id), eq(s.interviews.applicationId, applicationId))).returning() : await tx.insert(s.interviews).values({ ...i, applicationId, createdBy: c.user.id }).returning();
+    const [old] = id ? await tx.select().from(s.interviews).where(and(eq(s.interviews.id, id), eq(s.interviews.applicationId, applicationId))).for("update") : [];
+    if (id && !old) throw notFound();
+    const moved = !!old?.startsAt && !!i.startsAt && old.startsAt.getTime() !== new Date(i.startsAt).getTime();
+    const [r] = id ? await tx.update(s.interviews).set({ ...i, rescheduled: (old?.rescheduled ?? 0) + (moved ? 1 : 0) }).where(and(eq(s.interviews.id, id), eq(s.interviews.applicationId, applicationId))).returning() : await tx.insert(s.interviews).values({ ...i, applicationId, createdBy: c.user.id }).returning();
     if (!r) throw notFound();
-    await audit(tx, c, { action: "INTERVIEW_SAVED", entity: "application", entityId: applicationId, summary: `${a.ref}: ${r.status}`, after: r });
+    await audit(tx, c, { action: "INTERVIEW_SAVED", entity: "application", entityId: applicationId, summary: `${a.ref}: ${r.status}${moved ? " (rescheduled)" : ""}`, before: old ?? null, after: r });
     return r;
   });
 }

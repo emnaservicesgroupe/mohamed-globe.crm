@@ -22,20 +22,20 @@ test("a recruiter adds a candidate with a photo and an application; the price co
   await page.goto(`${file}?tab=money`); await expect(page.locator("main")).toContainText("EUR 2,000.00"); await expect(page.locator("main")).not.toContainText("Purchase price");
 });
 test("the recruiter records 500 by pressing Save twice: one payment, and it waits", async ({ page }) => {
-  await login(page, "Recruiter"); await page.goto(`${file}?tab=money`); await button(page, /Add new payment/).click();
+  await login(page, "Recruiter"); await page.goto(`${file}?tab=money`); await button(page, /Add payment \/ installment/).click();
   await field(page, "amount").fill("500"); await choose(page, "accountId", "Cash box EUR"); await button(page, "Save the payment").dblclick();
   await expect(page.getByText(/waits for confirmation/).first()).toBeVisible(); await page.goto(`${file}?tab=money`);
-  await expect(page.locator("main section", { hasText: "Payment history" }).getByText("Waiting for confirmation")).toHaveCount(1); await expect(page.locator("main tbody tr").first()).toContainText("EUR 2,000.00"); expect(await page.getByRole("button", { name: "Confirm" }).count()).toBe(0);
+  await expect(page.locator("main").getByTestId("payments").getByText("Waiting for confirmation")).toHaveCount(1); await expect(page.locator("main tbody tr").first()).toContainText("EUR 2,000.00"); expect(await page.getByRole("button", { name: "Confirm" }).count()).toBe(0);
 });
 test("accounting confirms; the rest is paid; the file becomes Paid in full; the receipt opens", async ({ page }) => {
   await login(page, "Accounting"); await page.goto(`/finance/payments?status=PENDING&q=${tag}`); await button(page, "Confirm").click(); await expect(page.getByText("No payments for this choice.")).toBeVisible();
   await page.goto(`${file}?tab=money`); await expect(page.locator("main tbody tr").first()).toContainText("EUR 1,500.00"); await expect(page.locator("main tbody tr").first()).toContainText("Partially paid");
-  await button(page, /Add new payment/).click(); await expect(field(page, "amount")).toHaveValue("1500"); await choose(page, "accountId", "Cash box EUR"); await page.locator("dialog [name=confirmNow]").check(); await button(page, "Save the payment").click();
+  await button(page, /Add payment \/ installment/).click(); await expect(field(page, "amount")).toHaveValue("1500"); await choose(page, "accountId", "Cash box EUR"); await page.locator("dialog [name=confirmNow]").check(); await button(page, "Save the payment").click();
   await expect(page.locator("main").getByText("Paid in full").first()).toBeVisible(); await page.goto(`${file}?tab=money`); await expect(page.locator("main tbody tr").first()).toContainText("EUR 0.00"); await shot(page, "flow-money");
   const href = await page.getByRole("link", { name: "Receipt" }).first().getAttribute("href"), r = await page.request.get(href!); expect(r.headers()["content-type"]).toBe("application/pdf"); expect((await r.body()).subarray(0, 5).toString()).toBe("%PDF-");
 });
 test("the manager makes and issues an invoice, and the PDF exists in four languages", async ({ page }) => {
-  await login(page, "Super Admin"); await page.goto(`${file}?tab=money`); await button(page, "Invoice").click(); await page.waitForURL(/finance\/invoices\//); page.once("dialog", (d) => d.accept()); await button(page, "Issue").click(); await expect(page.locator("h1")).toContainText(/INV-\d{4}-\d{5}/);
+  await login(page, "Super Admin"); await page.goto(`${file}?tab=money`); await button(page, "Invoice").click(); await page.waitForURL(/finance\/invoices\//); page.once("dialog", (d) => d.accept()); await button(page, "Issue").click(); await expect(page.locator("h1")).toContainText(/IN[CAE]-\d{4}-\d{5}/);
   const id = page.url().split("/").pop(); for (const l of ["en", "ar", "fr", "sq"]) { const r = await page.request.get(`/api/pdf/invoice/${id}?lang=${l}`); expect(r.status()).toBe(200); expect((await r.body()).length).toBeGreaterThan(5000); }
   for (const u of ["/api/export/candidates", "/api/export/payments", "/api/export/profit-loss", "/api/export/cash?format=pdf", "/api/export/audit?format=csv"]) { const r = await page.request.get(u); expect(r.status(), u).toBe(200); expect((await r.body()).length, u).toBeGreaterThan(50); }
 });

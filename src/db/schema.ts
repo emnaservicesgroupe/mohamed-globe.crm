@@ -323,9 +323,11 @@ export const interviews = pgTable("interviews", {
   location: text("location"),
   status: text("status", { enum: ["REQUESTED", "SCHEDULED", "PASSED", "FAILED", "CANCELLED"] }).notNull().default("SCHEDULED"),
   note: text("note"),
+  /** How many times the date or time was moved. */
+  rescheduled: integer("rescheduled").notNull().default(0),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: createdAt(),
-}, (t) => [index("interviews_app_ix").on(t.applicationId)]);
+}, (t) => [index("interviews_app_ix").on(t.applicationId), index("interviews_starts_ix").on(t.startsAt)]);
 /** Contract, work permit, embassy, visa and travel steps of one application. */
 export const procedures = pgTable("procedures", {
   id: id(),
@@ -481,9 +483,15 @@ export const obligationAdjustments = pgTable("obligation_adjustments", {
   delta: money("delta").notNull(),
   reason: text("reason").notNull(),
   effectiveOn: date("effective_on").notNull().default(sql`current_date`),
+  /** ADDITIONAL: a new amount agreed later, on top of the original price. CORRECTION: anything else (a fix, a cancellation, a credit note). */
+  kind: text("kind", { enum: ["CORRECTION", "ADDITIONAL"] }).notNull().default("CORRECTION"),
+  /** Set on the row that takes back an earlier additional amount. Nothing is ever deleted. */
+  reverses: uuid("reverses").references((): AnyPgColumn => obligationAdjustments.id),
+  /** One click, one record: a repeated form sends the same key. */
+  idempotencyKey: text("idempotency_key"),
   createdBy: uuid("created_by").references(() => users.id),
   createdAt: createdAt(),
-}, (t) => [index("adjustments_ob_ix").on(t.obligationId)]);
+}, (t) => [index("adjustments_ob_ix").on(t.obligationId), uniqueIndex("adjustments_key_uq").on(t.idempotencyKey), uniqueIndex("adjustments_reverses_uq").on(t.reverses)]);
 
 export const accounts = pgTable("accounts", {
   id: id(), name: text("name").notNull().unique(), kind: text("kind", { enum: ["CASH", "BANK", "CARD"] }).notNull(),
@@ -510,6 +518,10 @@ export const payments = pgTable("payments", {
   forCandidateId: uuid("for_candidate_id").references(() => candidates.id),
   /** Marked as the agreed advance. Only a label: the money counts once, like any other payment. */
   isAdvance: boolean("is_advance").notNull().default(false),
+  /** What the person paid it as: the advance, an installment or an additional payment. Only a label: the money counts once. */
+  payType: text("pay_type", { enum: ["ADVANCE", "INSTALLMENT", "ADDITIONAL"] }),
+  /** A corrected payment: the payment it replaces, which was reversed or rejected in the same step. */
+  replaces: uuid("replaces").references((): AnyPgColumn => payments.id),
   /** Set when an unused advance is given back. */
   refundOf: uuid("refund_of").references((): AnyPgColumn => payments.id),
   status: text("status", { enum: ["PENDING", "CONFIRMED", "REJECTED", "REVERSED"] }).notNull().default("PENDING"),
@@ -670,6 +682,18 @@ export const campaigns = pgTable("campaigns", {
   createdAt: createdAt(),
 });
 /** A personal link the candidate opens to upload missing files, without an account. Only the hash of the token is kept. */
+/** A report somebody built and kept: the module, the filters, the columns, the sorting and the grouping. Never the data itself. */
+export const savedReports = pgTable("saved_reports", {
+  id: id(),
+  name: text("name").notNull(),
+  module: text("module").notNull(),
+  params: jsonb("params").$type<Record<string, string>>().notNull(),
+  /** Seen by every staff member who may open the module, or only by the person who saved it. */
+  shared: boolean("shared").notNull().default(false),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: createdAt(),
+  removedAt: at("removed_at"),
+}, (t) => [index("saved_reports_by_ix").on(t.createdBy)]);
 export const uploadRequests = pgTable("upload_requests", {
   id: id(),
   candidateId: uuid("candidate_id").notNull().references(() => candidates.id),

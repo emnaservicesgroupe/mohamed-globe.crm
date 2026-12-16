@@ -11,6 +11,7 @@ import { cashFlow, financeOverview, rangeOf, recruitmentStats, type PipelineFilt
 import { Act, Filter } from "@/ui/client";
 import { Card, countryName, Empty, Flag, Head, MoneyList, str, time, type SP } from "@/ui/kit";
 import { add } from "@/lib/money";
+import { PrintReport } from "@/ui/print-report";
 
 export const metadata = { title: "Dashboard" };
 const K = ["nationality", "destination", "professionId", "employerId", "agencyId", "recruiterId", "staffId", "from", "to"] as const;
@@ -31,7 +32,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const held = (dir: "IN" | "OUT") => { const m = new Map<string, string>(); for (const a of money?.advances ?? []) if (a.direction === dir) m.set(a.currency, add(m.get(a.currency), a.amount)); return [...m].map(([currency, amount]) => ({ currency, amount })); };
   return (
     <>
-      <Head title={hello} sub={new Intl.DateTimeFormat(l === "ar" ? "ar-u-nu-latn" : l, { dateStyle: "full", timeZone: "Europe/Tirane" }).format(new Date())}>
+      <Head title={hello} sub={new Intl.DateTimeFormat(l === "ar" ? "ar-u-nu-latn" : l, { dateStyle: "full", timeZone: "Europe/Tirane" }).format(new Date())}><PrintReport m="interviews" params={{ period: "today", preset: "today" }} label={t("Today's interviews")} /><a className="btn" href="/reports">{t("Reports and printing")}</a>
         {!att?.outAt && <Act action={attendanceAction} className="btn">{t(att ? "Check out" : "Check in")}</Act>}
         {can(c, "candidates.edit") && <Link className="btn btn-main" href="/candidates/new">{t("Add a candidate")}</Link>}
       </Head>

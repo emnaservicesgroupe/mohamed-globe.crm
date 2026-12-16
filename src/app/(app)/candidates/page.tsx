@@ -8,6 +8,7 @@ import { Filter } from "@/ui/client";
 import { Empty, Head, langName, Pager, query, str, type SP } from "@/ui/kit";
 import { CandidateList } from "@/ui/candidate-list";
 import { LANGS } from "@/lib/labels";
+import { PrintReport } from "@/ui/print-report";
 void DOC_STATUS;
 export const metadata = { title: "Candidates" };
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
@@ -16,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const cards = p.view === "cards", exp = `/api/export/candidates${query(sp, { page: undefined, view: undefined })}`, any = Object.entries(p).some(([k, v]) => v && !["view", "page"].includes(k));
   return (
     <>
-      <Head title={t("Candidates")} sub={t("{n} in total", { n: r.total })}>
+      <Head title={t("Candidates")} sub={t("{n} in total", { n: r.total })}><PrintReport m="candidates" params={{ q: str(sp.q), stage: str(sp.stage), nationality: str(sp.nationality), destination: str(sp.destination), professionId: str(sp.professionId), employerId: str(sp.employerId), staffId: str(sp.staffId) }} label={t("Print / Report")} />
         <span className="inline-flex"><Link className={`btn rounded-e-none ${cards ? "" : "bg-sky"}`} aria-current={!cards} href={query(sp, { view: undefined })}>{t("Table")}</Link><Link className={`btn rounded-s-none border-s-0 ${cards ? "bg-sky" : ""}`} aria-current={cards} href={query(sp, { view: "cards" })}>{t("Cards")}</Link></span>
         {can(c, "data.export") && <><a className="btn" href={`${exp}&format=xlsx`}>Excel</a><a className="btn" href={`${exp}&format=csv`}>CSV</a></>}
         {can(c, "candidates.edit") && <Link className="btn btn-main" href="/candidates/new">{t("Add a candidate")}</Link>}

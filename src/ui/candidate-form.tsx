@@ -5,6 +5,7 @@ import { candidateAction } from "@/app/actions";
 import { AVAIL, GENDER, LANGS, LEVEL, LOCALE_NAME, MARITAL, SOURCE } from "@/lib/labels";
 import { ActionForm, Check, F, Save, useLocale, useT, type Opt } from "./client";
 import { langName } from "./kit";
+import { PAY_TYPE_OPTS } from "@/lib/labels";
 import { useMethods } from "./money";
 
 export type FormLists = { countries: Opt[]; destinations: Opt[]; professions: Opt[]; departments: Opt[]; agencies: Opt[]; recruiters: Opt[]; staff: Opt[]; currencies: Opt[]; services?: (Opt & { country: string })[] };
@@ -61,11 +62,12 @@ export function CandidateForm({ v = {}, lists, professions = [], assign, agency,
 /** The first application with its price, and the money received now. Saved together with the candidate. */
 function MoneySection({ lists, money }: { lists: FormLists; money: MoneyLists }) {
   const t = useT(), methods = useMethods(), [dest, setDest] = useState(""), [svc, setSvc] = useState(""), [own, setOwn] = useState(""), [ownAdv, setOwnAdv] = useState(""), [ownCur, setOwnCur] = useState("EUR");
-  const [got, setGot] = useState(false), [amt, setAmt] = useState(""), [method, setMethod] = useState("CASH"), [adv, setAdv] = useState(true);
+  const [got, setGot] = useState(false), [amt, setAmt] = useState(""), [method, setMethod] = useState("CASH"), [ptype, setPtype] = useState("ADVANCE"), [extra, setExtra] = useState(""), adv = ptype === "ADVANCE";
   const p = svc ? money.prices[svc] : undefined, special = money.price && !!dest && own.trim() !== "", cur = (special ? ownCur : p?.currency ?? ownCur) as Currency;
   const num = (v: string) => { const x = parseAmount(v, cur); return x === null ? null : milli(x); };
   const total = special ? num(own) : p ? (p.mode === "FREE" ? 0n : p.amount ? milli(p.amount) : null) : null, agreedAdv = special ? (ownAdv.trim() ? num(ownAdv) : 0n) : p ? milli(p.advance || "0") : null;
-  const now = got ? (amt.trim() ? num(amt) : 0n) : 0n, left = total !== null && now !== null ? total - now : null, show = (x: bigint | null) => (x === null ? "—" : fmt(fromMilli(x), cur));
+  const plus = money.price && dest && extra.trim() ? num(extra) : 0n, full = total !== null && plus !== null ? total + plus : null;
+  const now = got ? (amt.trim() ? num(amt) : 0n) : 0n, left = full !== null && now !== null ? full - now : null, show = (x: bigint | null) => (x === null ? "—" : fmt(fromMilli(x), cur));
   const accounts = money.accounts.filter((a) => a.currency === cur), noPrice = !!svc && !special && (p === null || (p?.mode === "PAID" && !p.amount));
   const row = (k: string, v: string, cls = "") => <div className={`flex justify-between gap-4 ${cls}`}><span>{k}</span><span className="num" dir="ltr">{v}</span></div>;
   return <section className="card"><h2 className="mb-1">{t("Candidate financial information")}</h2><p className="hint mb-3">{t("Optional. It opens the first application and records the money received now. Later payments are added in the candidate's financial history.")}</p>
@@ -75,7 +77,10 @@ function MoneySection({ lists, money }: { lists: FormLists; money: MoneyLists })
         {money.price && dest && <><div><label className="label" htmlFor="plan_amount">{t("Different total for this candidate")}</label><input id="plan_amount" name="plan_amount" className="input" inputMode="decimal" dir="ltr" value={own} onChange={(e) => setOwn(e.target.value)} /></div>
           <div><label className="label" htmlFor="plan_advance">{t("Agreed advance")}</label><input id="plan_advance" name="plan_advance" className="input" inputMode="decimal" dir="ltr" value={ownAdv} onChange={(e) => setOwnAdv(e.target.value)} disabled={!special} /></div>
           <div><label className="label" htmlFor="plan_currency">{t("Currency")}</label><select id="plan_currency" name="plan_currency" className="input" value={ownCur} onChange={(e) => setOwnCur(e.target.value)} disabled={!special}>{CURRENCIES.map((x) => <option key={x}>{x}</option>)}</select></div>
-          {special && <F name="planReason" label={t("Why is the price different?")} required wide />}</>}</>}
+          {special && <F name="planReason" label={t("Why is the price different?")} required wide />}
+          <input type="hidden" name="add_currency" value={cur} />
+          <div><label className="label" htmlFor="add_amount">{t("Additional amount")} ({cur})</label><input id="add_amount" name="add_amount" className="input" inputMode="decimal" dir="ltr" value={extra} onChange={(e) => setExtra(e.target.value)} /><p className="hint">{t("Optional. An extra amount on top of the price. It is not a payment.")}</p></div>
+          {extra.trim() !== "" && <F name="add_reason" label={t("Reason for the additional amount")} required wide />}</>}</>}
       <div className="col-span-full"><label className="flex items-center gap-2"><input type="checkbox" name="received" value="1" checked={got} onChange={(e) => setGot(e.target.checked)} className="accent-navy" />{t("Money was received now")}</label></div>
       {got && <>
         <div><label className="label" htmlFor="pay_amount">{t("Amount received")} ({cur})</label><input id="pay_amount" name="amount" className="input" inputMode="decimal" dir="ltr" required value={amt} onChange={(e) => setAmt(e.target.value)} /></div>
@@ -83,10 +88,11 @@ function MoneySection({ lists, money }: { lists: FormLists; money: MoneyLists })
         <div><label className="label" htmlFor="pay_day">{t("Payment date")}</label><input id="pay_day" name="paidOn" type="date" className="input" defaultValue={money.day} max={money.day} required /></div>
         <div><label className="label" htmlFor="pay_method">{t("Payment method")}</label><select id="pay_method" name="method" className="input" value={method} onChange={(e) => setMethod(e.target.value)}>{methods.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}</select></div>
         <F name="bankRef" label={t("Bank reference")} required={method === "BANK_TRANSFER"} /><F name="note" label={t("Payment notes")} />
-        <div className="col-span-full"><label className="flex items-center gap-2"><input type="checkbox" name="isAdvance" value="1" checked={adv} onChange={(e) => setAdv(e.target.checked)} className="accent-navy" />{t("This payment is the advance")}</label>{money.confirm ? <label className="mt-1 flex items-center gap-2"><input type="checkbox" name="confirmNow" value="1" defaultChecked className="accent-navy" />{t("I checked the money: confirm it now")}</label> : <p className="hint">{t("The payment waits until accounting confirms it. Until then the balance does not change.")}</p>}</div>
+        <div><label className="label" htmlFor="pay_type">{t("Payment type")}</label><select id="pay_type" name="payType" className="input" value={ptype} onChange={(e) => setPtype(e.target.value)}>{PAY_TYPE_OPTS.map((x) => <option key={x.v} value={x.v}>{t(x.l)}</option>)}</select></div>
+        <div className="col-span-full">{money.confirm ? <label className="mt-1 flex items-center gap-2"><input type="checkbox" name="confirmNow" value="1" defaultChecked className="accent-navy" />{t("I checked the money: confirm it now")}</label> : <p className="hint">{t("The payment waits until accounting confirms it. Until then the balance does not change.")}</p>}</div>
       </>}
       <div className="col-span-full max-w-md rounded-md bg-sky p-3" aria-live="polite">
-        {row(t("Total fee"), show(total))}{row(t("Agreed advance"), show(agreedAdv), "text-mute")}{row(got && adv ? t("Received now (advance)") : t("Received now"), show(now))}{row(t("Remaining balance"), left !== null && left < 0n ? show(0n) : show(left), "mt-1 border-t border-line pt-1 font-semibold")}
+        {row(t("Original amount"), show(total))}{row(t("Additional amounts"), show(plus))}{row(t("Full updated amount"), show(full), "font-medium")}{row(t("Agreed advance"), show(agreedAdv), "text-mute")}{row(got && adv ? t("Total paid (advance)") : t("Total paid"), show(now))}{row(t("Remaining balance"), left !== null && left < 0n ? show(0n) : show(left), "mt-1 border-t border-line pt-1 font-semibold")}
         {left !== null && left < 0n && <p className="mt-1 text-xs">{t("The rest stays as an advance for this candidate.")}</p>}
         <p className="mt-1 text-xs text-mute">{t("The balance is calculated by the CRM from the recorded payments. It cannot be typed.")}</p>
       </div>

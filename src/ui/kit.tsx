@@ -58,15 +58,19 @@ export function AdvanceLine({ due, settled, c, t, out }: { due: string; settled:
   const got = Number(settled) >= Number(due);
   return <div className={`text-xs ${got ? "text-green-800" : "text-amber-900"}`}>{t("Agreed advance")}: <Money v={due} c={c} /> · {t(got ? (out ? "Paid" : "Received") : "Not complete yet")}</div>;
 }
-type Sum = { currency: string; agreed: string; paid: string; advance: string; pending: string; balance: string };
-/** Agreed, paid (advance and the rest), waiting and remaining, per currency. Computed from the recorded payments, never typed in. */
-export function MoneySummary({ rows, t }: { rows: Sum[]; t: T }) {
+type Sum = { currency: string; original?: string; additional?: string; agreed: string; paid: string; advance: string; installments?: string; pending: string; balance: string };
+/** Payment status of one currency: never mixed with another currency. */
+export const payState = (r: { paid: string; balance: string }) => (Number(r.balance) < 0 ? "Overpaid" : Number(r.balance) === 0 ? "Fully paid" : Number(r.paid) > 0 ? "Partially paid" : "Unpaid");
+/** Original price, additional amounts, full amount, paid (advance and the rest), waiting and remaining, per currency. Computed by the server from the recorded amounts and payments, never typed in. */
+export function MoneySummary({ rows, t, one }: { rows: Sum[]; t: T; /** One currency per row, for a narrow box. */ one?: boolean }) {
   if (!rows.length) return <p className="text-mute">{t("No agreed amount yet.")}</p>;
-  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rows.map((r) => {
-    const rest = sub(r.paid, r.advance), full = Number(r.balance) <= 0, line = (k: string, v: string, cls = "") => <div className={`flex justify-between gap-3 ${cls}`}><span>{t(k)}</span><Money v={v} c={r.currency} /></div>;
-    return <div key={r.currency} className="rounded-md border border-line p-3">
-      <div className="mb-2 flex items-center justify-between"><b className="num">{r.currency}</b><span className={`rounded px-2 py-0.5 text-xs font-medium ${full ? "bg-green-50 text-green-800" : Number(r.paid) > 0 ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800"}`}>{t(full ? "Paid in full" : Number(r.paid) > 0 ? "Partially paid" : "Unpaid")}</span></div>
-      {line("Total agreed", r.agreed, "font-medium")}{line("Total paid", r.paid)}{line("Of which advance", r.advance, "ps-3 text-xs text-mute")}{line("Of which further payments", Number(rest) > 0 ? rest : "0", "ps-3 text-xs text-mute")}
+  return <div className={`grid gap-3 ${one ? "" : "sm:grid-cols-2 xl:grid-cols-3"}`}>{rows.map((r) => {
+    const inst = r.installments ?? "0", rest = sub(sub(r.paid, r.advance), inst), st = payState(r), line = (k: string, v: string, cls = "") => <div className={`flex justify-between gap-3 ${cls}`}><span>{t(k)}</span><Money v={v} c={r.currency} /></div>;
+    const original = r.original ?? r.agreed, additional = r.additional ?? "0", other = sub(sub(r.agreed, original), additional);
+    return <div key={r.currency} className="rounded-md border border-line p-3" data-currency={r.currency}>
+      <div className="mb-2 flex items-center justify-between"><b className="num">{r.currency}</b><span data-status={st} className={`rounded px-2 py-0.5 text-xs font-medium ${st === "Fully paid" ? "bg-green-50 text-green-800" : st === "Overpaid" ? "bg-sky text-navy" : st === "Partially paid" ? "bg-amber-50 text-amber-900" : "bg-red-50 text-red-800"}`}>{t(st)}</span></div>
+      {line("Original amount", original)}{line("Additional amounts", additional)}{Number(other) !== 0 && line("Corrections", other, "text-xs text-mute")}
+      {line("Full updated amount", r.agreed, "font-medium border-t border-line pt-1 mt-1")}{line("Advance received", r.advance, "text-sm")}{line("Installments received", inst, "text-sm")}{line("Other payments received", Number(rest) > 0 ? rest : "0", "text-sm")}{line("Total paid", r.paid, "font-medium")}
       {Number(r.pending) > 0 && line("Waiting for confirmation", r.pending, "text-amber-900")}
       {line("Remaining balance", Number(r.balance) > 0 ? r.balance : "0", "mt-1 border-t border-line pt-1 text-base font-semibold")}
       {Number(r.balance) < 0 && <p className="text-xs text-mute">{t("Paid more than agreed")}: <Money v={sub("0", r.balance)} c={r.currency} /></p>}

@@ -11,6 +11,7 @@ import { AI_DEFAULT, aiSettings, chat, testAi, type AiSettings, type ChatMsg } f
 import { AppError, audit, checkPasswordRules, COMPANY_DEFAULT, need, notFound, randomToken, saveSetting, sha256, today, type Ctx } from "@/server/core";
 import * as Files from "@/server/files";
 import * as I from "@/server/intake";
+import * as IF from "@/server/iform";
 import * as F from "@/server/finance";
 import * as M from "@/server/mail";
 import * as P from "@/server/people";
@@ -76,6 +77,16 @@ export const applicationAction = signed(async (c, f) => {
 export const stageAction = signed(async (c, f) => { await P.moveStage(c, f.s("id"), f.s("to"), f.n("reason"), undefined, f.s("seen") || undefined); return {}; });
 export const interviewAction = signed(async (c, f) => { await P.saveInterview(c, f.s("applicationId"), { startsAt: f.when("startsAt"), mode: f.s("mode"), location: f.n("location"), status: f.s("status"), note: f.n("note") }, f.s("id") || undefined); return {}; });
 export const procedureAction = signed(async (c, f) => { await P.saveProcedure(c, f.s("applicationId"), { kind: f.s("kind"), status: f.s("status"), ...f.pick("reference", "happensOn", "expiresOn", "note") }, f.s("id") || undefined); return {}; });
+/** The I-Form answers the profile does not hold. Visa and child rows come as repeated fields, in order. */
+export const iformAction = signed(async (c, f) => {
+  const [vc, vi, ve, kl, kf, kb, kg] = ["visaCountry", "visaIssued", "visaExpires", "kidLast", "kidFirst", "kidBirth", "kidGender"].map((x) => f.all(x));
+  await IF.saveIForm(c, f.s("candidateId"), {
+    ...f.pick("previousStays", "albaniaEntries", "hadVisas", "visaRefused", "refusalNote", "childrenInCare", "underageChildren", "spouseFirstName", "spouseLastName", "spouseBirthDate", "spouseBirthPlace"),
+    visas: vc.map((country, i) => ({ country, issuedOn: vi[i], expiresOn: ve[i] })),
+    kids: kl.map((lastName, i) => ({ lastName, firstName: kf[i], birthDate: kb[i], gender: kg[i] })),
+  }, Number(f.s("version") || 0));
+  return { ok: "Saved" };
+});
 export const reviewDocAction = signed(async (c, f) => { await Files.reviewDocument(c, f.s("id"), f.s("to") as "APPROVED", f.s("reason")); return {}; });
 export const removeDocAction = signed(async (c, f) => { await Files.removeDocument(c, f.s("id"), f.s("reason")); return {}; });
 

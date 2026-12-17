@@ -684,6 +684,69 @@ Invoice payment steps|فوترة مراحل الدفع|Facturer des étapes de p
 One invoice has one currency. Choose steps in the same currency.|للفاتورة عملة واحدة. اختر مراحل بالعملة نفسها.|Une facture a une seule devise. Choisissez des étapes dans la même devise.|Një faturë ka një monedhë. Zgjidhni hapa në të njëjtën monedhë.
 Due date (optional)|تاريخ الاستحقاق (اختياري)|Date d'échéance (facultatif)|Data e afatit (opsionale)
 Invoice a custom amount|فوترة مبلغ مخصص|Facturer un montant libre|Faturo një shumë të lirë
+
+I-Form|استمارة I-Form|Formulaire I-Form|Formulari I-Form
+I-Form answers|إجابات استمارة I-Form|Réponses du formulaire I-Form|Përgjigjet e formularit I-Form
+Name, parents, phone, e-mail, address and children come from the profile. Documents and the photo come from the Documents tab. Fill in here only what the profile does not hold.|الاسم والوالدان والهاتف والبريد والعنوان والأطفال تأتي من الملف الشخصي. الوثائق والصورة تأتي من تبويب الوثائق. املأ هنا فقط ما ليس في الملف الشخصي.|Le nom, les parents, le téléphone, l'e-mail, l'adresse et les enfants viennent du profil. Les documents et la photo viennent de l'onglet Documents. Remplissez ici seulement ce que le profil ne contient pas.|Emri, prindërit, telefoni, e-maili, adresa dhe fëmijët vijnë nga profili. Dokumentet dhe fotoja vijnë nga skeda Dokumentet. Plotësoni këtu vetëm atë që profili nuk e ka.
+You may read this form but not change it.|يمكنك قراءة هذه الاستمارة دون تعديلها.|Vous pouvez lire ce formulaire mais pas le modifier.|Mund ta lexoni këtë formular, por jo ta ndryshoni.
+Download the form|تنزيل الاستمارة|Télécharger le formulaire|Shkarko formularin
+Form complete|اكتمال الاستمارة|Formulaire rempli|Formulari i plotësuar
+The passport-size photo is printed on the form.|صورة جواز السفر مطبوعة على الاستمارة.|La photo d'identité est imprimée sur le formulaire.|Fotoja e pasaportës shtypet në formular.
+The candidate photo is printed on the form. Upload a passport-size photo (47 × 36 mm) for the embassy.|صورة المرشح مطبوعة على الاستمارة. ارفع صورة بحجم جواز السفر (47 × 36 مم) للسفارة.|La photo du candidat est imprimée sur le formulaire. Ajoutez une photo d'identité (47 × 36 mm) pour l'ambassade.|Fotoja e kandidatit shtypet në formular. Ngarkoni një foto pasaporte (47 × 36 mm) për ambasadën.
+No photo yet. Upload a passport-size photo (47 × 36 mm).|لا توجد صورة بعد. ارفع صورة بحجم جواز السفر (47 × 36 مم).|Pas encore de photo. Ajoutez une photo d'identité (47 × 36 mm).|Ende pa foto. Ngarkoni një foto pasaporte (47 × 36 mm).
+Download the I-Form (PDF)|تنزيل استمارة I-Form (PDF)|Télécharger le formulaire I-Form (PDF)|Shkarko formularin I-Form (PDF)
+Only staff who may open private documents can download this form.|فقط الموظفون المسموح لهم بفتح الوثائق الخاصة يمكنهم تنزيل هذه الاستمارة.|Seul le personnel autorisé à ouvrir les documents privés peut télécharger ce formulaire.|Vetëm stafi që mund të hapë dokumente private mund ta shkarkojë këtë formular.
+The form is in English, like the original. Empty items stay empty lines so they can be written by hand. Every download is written in the history.|الاستمارة بالإنجليزية مثل الأصل. البنود الفارغة تبقى أسطراً فارغة لتُكتب باليد. كل تنزيل يُسجَّل في السجل.|Le formulaire est en anglais, comme l'original. Les points vides restent des lignes vides à remplir à la main. Chaque téléchargement est inscrit dans l'historique.|Formulari është në anglisht, si origjinali. Pikat bosh mbeten vija bosh për t'u plotësuar me dorë. Çdo shkarkim shënohet në histori.
+Fill in on the left|املأ في الجهة المقابلة|À remplir à gauche|Plotësoni majtas
+All items of this form are complete.|جميع بنود هذه الاستمارة مكتملة.|Tous les points de ce formulaire sont remplis.|Të gjitha pikat e këtij formulari janë plotësuar.
+Previous visa copy|نسخة تأشيرة سابقة|Copie d'un ancien visa|Kopje e vizës së mëparshme
+Albania and visas|ألبانيا والتأشيرات|Albanie et visas|Shqipëria dhe vizat
+Previous stays in Albania?|إقامات سابقة في ألبانيا؟|Séjours précédents en Albanie ?|Qëndrime të mëparshme në Shqipëri?
+Write “No” if the candidate never stayed in Albania. Otherwise write when and why.|اكتب «لا» إذا لم يقم المرشح في ألبانيا أبداً. وإلا اكتب متى ولماذا.|Écrivez « Non » si le candidat n'a jamais séjourné en Albanie. Sinon, écrivez quand et pourquoi.|Shkruani “Jo” nëse kandidati nuk ka qëndruar kurrë në Shqipëri. Përndryshe shkruani kur dhe pse.
+Number of previous entries in Albania|عدد مرات الدخول السابقة إلى ألبانيا|Nombre d'entrées précédentes en Albanie|Numri i hyrjeve të mëparshme në Shqipëri
+Visas issued by Albania or other countries?|تأشيرات صادرة من ألبانيا أو دول أخرى؟|Visas délivrés par l'Albanie ou d'autres pays ?|Viza të lëshuara nga Shqipëria ose vende të tjera?
+Ever refused a visa?|هل رُفضت له تأشيرة من قبل؟|Visa déjà refusé ?|I është refuzuar ndonjëherë viza?
+Not answered|بدون إجابة|Sans réponse|Pa përgjigje
+Which country, when and why|أي دولة ومتى ولماذا|Quel pays, quand et pourquoi|Cili vend, kur dhe pse
+Visas of the past three years|تأشيرات السنوات الثلاث الأخيرة|Visas des trois dernières années|Vizat e tre viteve të fundit
+The first row is the first visa of the form, the second row the second visa. Upload the scans as “Previous visa copy” in Documents.|السطر الأول هو التأشيرة الأولى في الاستمارة، والسطر الثاني هو التأشيرة الثانية. ارفع النسخ الممسوحة باسم «نسخة تأشيرة سابقة» في الوثائق.|La première ligne est le premier visa du formulaire, la deuxième ligne le deuxième visa. Ajoutez les scans comme « Copie d'un ancien visa » dans Documents.|Rreshti i parë është viza e parë e formularit, rreshti i dytë viza e dytë. Ngarkoni skanimet si “Kopje e vizës së mëparshme” te Dokumentet.
+Country of issue|بلد الإصدار|Pays de délivrance|Vendi i lëshimit
+Date of issue|تاريخ الإصدار|Date de délivrance|Data e lëshimit
+Add a visa|إضافة تأشيرة|Ajouter un visa|Shto një vizë
+Children in the candidate's care?|أطفال في رعاية المرشح؟|Enfants à la charge du candidat ?|Fëmijë në kujdesin e kandidatit?
+Number of underage children in care|عدد الأطفال القاصرين في الرعاية|Nombre d'enfants mineurs à charge|Numri i fëmijëve të mitur në kujdes
+Surname|اللقب|Nom de famille|Mbiemri
+Add a child|إضافة طفل|Ajouter un enfant|Shto një fëmijë
+Spouse|الزوج/الزوجة|Conjoint|Bashkëshorti/ja
+The profile does not say “married”. Leave these empty if there is no spouse.|الملف الشخصي لا يذكر «متزوج». اترك هذه الحقول فارغة إذا لم يكن هناك زوج أو زوجة.|Le profil n'indique pas « marié ». Laissez ces champs vides s'il n'y a pas de conjoint.|Profili nuk thotë “i/e martuar”. Lërini bosh nëse nuk ka bashkëshort/e.
+Spouse's first name|الاسم الأول للزوج/الزوجة|Prénom du conjoint|Emri i bashkëshortit/es
+Spouse's family name|اسم عائلة الزوج/الزوجة|Nom de famille du conjoint|Mbiemri i bashkëshortit/es
+Spouse's date of birth|تاريخ ميلاد الزوج/الزوجة|Date de naissance du conjoint|Data e lindjes së bashkëshortit/es
+Spouse's place of birth|مكان ميلاد الزوج/الزوجة|Lieu de naissance du conjoint|Vendlindja e bashkëshortit/es
+A visa expiry date is before its issue date|تاريخ انتهاء تأشيرة قبل تاريخ إصدارها|Une date d'expiration de visa est avant sa date de délivrance|Një datë skadimi vize është para datës së lëshimit
+A visa issue date is in the future|تاريخ إصدار تأشيرة في المستقبل|Une date de délivrance de visa est dans le futur|Një datë lëshimi vize është në të ardhmen
+A date of birth is in the future|تاريخ ميلاد في المستقبل|Une date de naissance est dans le futur|Një datë lindjeje është në të ardhmen
+You answered “No children in care” but gave a number of children|أجبت «لا أطفال في الرعاية» لكنك أدخلت عدداً من الأطفال|Vous avez répondu « Pas d'enfants à charge » mais donné un nombre d'enfants|U përgjigjët “Pa fëmijë në kujdes” por dhatë një numër fëmijësh
+Someone else changed this form. Reload the page and try again|شخص آخر عدّل هذه الاستمارة. أعد تحميل الصفحة وحاول مجدداً|Quelqu'un d'autre a modifié ce formulaire. Rechargez la page et réessayez|Dikush tjetër e ndryshoi këtë formular. Ringarkoni faqen dhe provoni përsëri
+Name/Surname|الاسم/اللقب|Prénom/Nom|Emri/Mbiemri
+Diploma/certificate|الشهادة/الدبلوم|Diplôme/certificat|Diploma/certifikata
+Reference Letter (by your last job) (scanned)|خطاب توصية (من آخر عمل) (ممسوح)|Lettre de référence (du dernier emploi) (scannée)|Letër reference (nga puna e fundit) (e skanuar)
+Passport copy (scanned)|نسخة جواز السفر (ممسوحة)|Copie du passeport (scannée)|Kopje e pasaportës (e skanuar)
+Photo (47 mm x 36 mm) jpg|صورة (47 مم × 36 مم) jpg|Photo (47 mm x 36 mm) jpg|Foto (47 mm x 36 mm) jpg
+Mobile number|رقم الهاتف المحمول|Numéro de portable|Numri i celularit
+No. of children|عدد الأطفال|Nombre d'enfants|Numri i fëmijëve
+Applicant's home address|عنوان سكن مقدم الطلب|Adresse du domicile du demandeur|Adresa e shtëpisë së aplikantit
+Other visas (issued during the past three years) and their period of validity|تأشيرات أخرى (صادرة خلال السنوات الثلاث الأخيرة) ومدة صلاحيتها|Autres visas (délivrés pendant les trois dernières années) et leur durée de validité|Viza të tjera (të lëshuara gjatë tre viteve të fundit) dhe periudha e vlefshmërisë
+Scanned copies of those visas|نسخ ممسوحة من تلك التأشيرات|Copies scannées de ces visas|Kopje të skanuara të atyre vizave
+E-mail address|عنوان البريد الإلكتروني|Adresse e-mail|Adresa e e-mailit
+Have you been issued visas by Albania or other countries?|هل صدرت لك تأشيرات من ألبانيا أو دول أخرى؟|Avez-vous reçu des visas de l'Albanie ou d'autres pays ?|A ju janë lëshuar viza nga Shqipëria ose vende të tjera?
+Have you ever been refused a visa application?|هل رُفض لك طلب تأشيرة من قبل؟|Une demande de visa vous a-t-elle déjà été refusée ?|A ju është refuzuar ndonjëherë një aplikim për vizë?
+First visa: country of issue / date of issue / expiry date|التأشيرة الأولى: بلد الإصدار / تاريخ الإصدار / تاريخ الانتهاء|Premier visa : pays de délivrance / date de délivrance / date d'expiration|Viza e parë: vendi i lëshimit / data e lëshimit / data e skadimit
+Second visa: country of issue|التأشيرة الثانية: بلد الإصدار|Deuxième visa : pays de délivrance|Viza e dytë: vendi i lëshimit
+Do you have children in your care?|هل لديك أطفال في رعايتك؟|Avez-vous des enfants à votre charge ?|A keni fëmijë në kujdesin tuaj?
+Number of underage children in your care|عدد الأطفال القاصرين في رعايتك|Nombre d'enfants mineurs à votre charge|Numri i fëmijëve të mitur në kujdesin tuaj
+Children's personal information (Surname/Name/Birthdate/Gender)|البيانات الشخصية للأطفال (اللقب/الاسم/تاريخ الميلاد/الجنس)|Informations personnelles des enfants (Nom/Prénom/Date de naissance/Sexe)|Të dhënat personale të fëmijëve (Mbiemri/Emri/Datëlindja/Gjinia)
+Last visa copy|نسخة آخر تأشيرة|Copie du dernier visa|Kopje e vizës së fundit
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

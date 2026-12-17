@@ -10,6 +10,8 @@ import { listTasks } from "@/server/business";
 import { ASKABLE_DOCS, candidateDocuments, DOC_CATEGORIES, PROCEDURE_DOCS, VIDEO_CATEGORIES, type DocCategory } from "@/server/files";
 import { lastRequest } from "@/server/requests";
 import { AskForm } from "@/ui/ask";
+import { iformItems, iformMissing, iformSheet } from "@/server/iform";
+import { IFormEditor } from "@/ui/iform";
 import { byCurrency, candidateAccount, paidBy } from "@/server/finance";
 import { mapOptions, options } from "@/server/lists";
 import { contactsOf } from "@/server/mail";
@@ -87,7 +89,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     </li>;
   };
   const activity = tab === "overview" ? await db.select().from(s.auditLogs).where(inArray(s.auditLogs.entityId, [id, ...acc.applications.map((a) => a.id), ...docs.map((d) => d.id)])).orderBy(desc(s.auditLogs.id)).limit(5) : [];
-  const tabs = [["overview", t("Overview")], ["documents", t("Documents"), docs.length], ["applications", t("Applications"), acc.applications.length], ...(acc.hidden ? [] : [["money", t("Finance")]]), ["messages", t("Messages and tasks"), tasks.length], ["history", t("History")]] as [string, string, number?][];
+  const tabs = [["overview", t("Overview")], ["documents", t("Documents"), docs.length], ["iform", t("I-Form")], ["applications", t("Applications"), acc.applications.length], ...(acc.hidden ? [] : [["money", t("Finance")]]), ["messages", t("Messages and tasks"), tasks.length], ["history", t("History")]] as [string, string, number?][];
   return (
     <>
       <div className="card mb-4">
@@ -214,6 +216,27 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {can(c, "documents.review") && see && <>{d.status !== "APPROVED" && <Act action={reviewDocAction} data={{ id: d.id, to: "APPROVED" }}>{t("Approve")}</Act>}{d.status === "PENDING" && <Act action={reviewDocAction} data={{ id: d.id, to: "REJECTED" }} reason={t("Reject this file")}>{t("Reject")}</Act>}<Act action={removeDocAction} data={{ id: d.id }} reason={t("Remove this file")} className="btn btn-sm btn-red">{t("Remove")}</Act></>}</div></li>; })}</ul> : <Empty>{t("No files yet.")}</Empty>}
       </Card>}
 
+      {tab === "iform" && await (async () => {
+        const sh = await iformSheet(c, id), items = iformItems(sh), gaps = iformMissing(items), total = items.reduce((n, i) => n + i.rows.length, 0), f = sh.f;
+        const fromProfile = new Set(["1", "5", "6", "7", "8", "9", "12"]);
+        return <div className="grid gap-4 lg:grid-cols-3" data-testid="iform">
+          <Card title={t("I-Form answers")} className="lg:col-span-2">
+            <p className="mb-4 text-sm text-mute">{t("Name, parents, phone, e-mail, address and children come from the profile. Documents and the photo come from the Documents tab. Fill in here only what the profile does not hold.")}</p>
+            {edit ? <IFormEditor candidateId={id} married={k.maritalStatus === "MARRIED"} countries={o.countries} v={f && { previousStays: f.previousStays, albaniaEntries: f.albaniaEntries, hadVisas: f.hadVisas, visaRefused: f.visaRefused, refusalNote: f.refusalNote, visas: f.visas, childrenInCare: f.childrenInCare, underageChildren: f.underageChildren, kids: f.kids, spouseFirstName: f.spouseFirstName, spouseLastName: f.spouseLastName, spouseBirthDate: f.spouseBirthDate, spouseBirthPlace: f.spouseBirthPlace, version: f.version }} /> : <Note tone="grey">{t("You may read this form but not change it.")}</Note>}
+          </Card>
+          <div className="space-y-4">
+            <Card title={t("Download the form")}>
+              <div className="mb-3"><Meter label={`${t("Form complete")}: ${total - gaps.length} / ${total}`} pct={Math.round(((total - gaps.length) / total) * 100)} tone={gaps.length ? "bg-gold" : "bg-green-600"} /></div>
+              <div className="mb-3 flex items-center gap-3"><Photo doc={sh.photo?.id ?? null} name={name} size={72} /><span className="text-xs text-mute">{sh.photo ? t(sh.photo.category === "PASSPORT_PHOTO" ? "The passport-size photo is printed on the form." : "The candidate photo is printed on the form. Upload a passport-size photo (47 × 36 mm) for the embassy.") : t("No photo yet. Upload a passport-size photo (47 × 36 mm).")}</span></div>
+              {priv ? <div className="flex flex-wrap gap-2"><a className="btn btn-main" href={`/api/pdf/iform/${id}?download`}>{t("Download the I-Form (PDF)")}</a><a className="btn" href={`/api/pdf/iform/${id}`} target="_blank" rel="noreferrer">{t("Open")}</a></div> : <Note tone="grey">{t("Only staff who may open private documents can download this form.")}</Note>}
+              <p className="hint mt-2">{t("The form is in English, like the original. Empty items stay empty lines so they can be written by hand. Every download is written in the history.")}</p>
+            </Card>
+            <Card title={t("Still missing")}>
+              {gaps.length ? <ul className="space-y-1.5 text-sm">{gaps.map((g) => <li key={`${g.no}-${g.q}`} className="flex flex-wrap items-baseline justify-between gap-2"><span>{g.no && <b className="text-gold">{g.no}. </b>}{t(g.q)}</span>{g.file ? (upload && <Link className="text-xs underline" href={`${base}?tab=documents`}>{t("Upload")}</Link>) : fromProfile.has(g.no) ? (edit && <Link className="text-xs underline" href={`${base}/edit`}>{t("Edit profile")}</Link>) : <span className="text-xs text-mute">{t("Fill in on the left")}</span>}</li>)}</ul> : <Note tone="green">{t("All items of this form are complete.")}</Note>}
+            </Card>
+          </div>
+        </div>;
+      })()}
       {tab === "applications" && await (async () => {
         const jobs = await db.select({ id: s.jobs.id, title: s.jobs.title, destination: s.jobs.destination, employerId: s.jobs.employerId, e: s.employers.name }).from(s.jobs).innerJoin(s.employers, eq(s.employers.id, s.jobs.employerId)).where(eq(s.jobs.status, "OPEN"));
         const lists = { ...o, jobs: jobs.map((j) => ({ v: j.id, l: `${j.title} · ${j.e}`, country: j.destination, employer: j.employerId })) }, may = can(c, "applications.edit"), price = can(c, "finance.price"), assign = can(c, "candidates.view_all");

@@ -6,9 +6,10 @@ import { db, s } from "@/db";
 import type { T } from "@/i18n/core";
 import * as L from "@/lib/labels";
 import { add, fmt } from "@/lib/money";
-import { company, type Ctx } from "./core";
+import { can, company, forbidden, type Ctx } from "./core";
 import { readStored } from "./files";
 import { invoiceDetail, paymentDetail } from "./finance";
+import { iformItems, iformMissing, iformOpened, iformSheet } from "./iform";
 import type { Table } from "./lists";
 import type { ReportOut } from "./report-engine";
 
@@ -147,6 +148,53 @@ export async function receiptPdf(c: Ctx, id: string, t: T) {
   finish(doc, `${co.name} · ${p.number}`);
   return { data: await done, name: `${p.receiptNo ?? p.number}.pdf` };
 }
+/** The Albanian I-Form, filled from the candidate file, with the passport photo in its 47 × 36 mm box. English like the original. */
+export async function iformPdf(c: Ctx, id: string) {
+  if (!c.staff || !can(c, "documents.private")) throw forbidden();
+  const sh = await iformSheet(c, id), k = sh.k, items = iformItems(sh), missing = iformMissing(items);
+  const { doc, done, x } = await page(`I-Form ${k.ref} ${sh.name}`), W = doc.page.width - 80, PW = 102, PH = 133, px = doc.page.width - 40 - PW, py = 30;
+  const img = sh.photo ? await readStored(sh.photo).catch(() => null) : null;
+  doc.rect(px, py, PW, PH).lineWidth(0.8).strokeColor(LINE).stroke();
+  if (img) { try { doc.save(); doc.rect(px, py, PW, PH).clip(); doc.image(img, px, py, { cover: [PW, PH], align: "center", valign: "center" }); doc.restore(); } catch { doc.restore(); } }
+  else doc.font("r").fontSize(7.5).fillColor(MUTE).text("Photo\n47 mm × 36 mm\n(not uploaded)", px + 6, py + PH / 2 - 14, { width: PW - 12, align: "center" });
+  doc.font("r").fontSize(6.5).fillColor(MUTE).text("47 mm × 36 mm", px, py + PH + 3, { width: PW, align: "center" });
+  const aw = px - x - 16, born = [k.dateOfBirth && `Born ${k.dateOfBirth.split("-").reverse().join(".")}`, k.placeOfBirth && `in ${k.placeOfBirth}`].filter(Boolean).join(" ");
+  const land = (v: string | null) => { try { return v ? new Intl.DisplayNames(["en"], { type: "region" }).of(v) ?? v : null; } catch { return v; } };
+  doc.font("b").fontSize(26).fillColor(GOLD).text("I-FORM", x, 78, { width: aw });
+  doc.font("b").fontSize(14).fillColor(NAVY).text(sh.name, x, doc.y + 2, { width: aw });
+  doc.font("r").fontSize(8.5).fillColor(MUTE).text([`Ref. ${k.ref}`, born || null, k.nationality && `Nationality: ${land(k.nationality)}`, k.passportNo && `Passport: ${k.passportNo}`].filter(Boolean).join("  ·  "), x, doc.y + 3, { width: aw });
+  let y = Math.max(doc.y, py + PH + 12) + 12;
+  const room = (h: number) => { if (y + h > doc.page.height - 60) { doc.addPage(); y = 40; } };
+  for (const it of items) {
+    if (!it.no) { room(40); doc.moveTo(x, y).lineTo(x + W, y).lineWidth(0.6).strokeColor(GOLD).stroke(); y += 8; }
+    let first = true;
+    for (const r of it.rows) {
+      doc.font("b").fontSize(10.5);
+      const ans = r.a ?? "", ah = ans ? doc.heightOfString(ans, { width: W - 30 }) : 14;
+      room(ah + 28);
+      if (first && it.no) doc.font("b").fontSize(11).fillColor(GOLD).text(`${it.no}.`, x, y, { width: 24 });
+      first = false;
+      doc.font("r").fontSize(8).fillColor(MUTE).text(r.q, x + 28, y, { width: W - 30 });
+      const ay = doc.y + 2;
+      if (!r.a) { doc.moveTo(x + 28, ay + 12).lineTo(x + W, ay + 12).dash(2, { space: 2 }).lineWidth(0.6).strokeColor("#9AA8B8").stroke().undash(); y = ay + 20; }
+      else {
+        const done = r.file && r.a.startsWith("Attached");
+        doc.font("b").fontSize(10.5).fillColor(done ? "#1E7B34" : NAVY).text(`${done ? "✓ " : ""}${r.a}`, x + 28, ay, { width: W - 30 });
+        y = doc.y + 8;
+      }
+      if (r.table?.length) { y = grid(doc, [{ h: "Surname", w: 150 }, { h: "Name", w: 150 }, { h: "Birthdate", w: 110 }, { h: "Gender", w: 105 }], r.table, y) + 10; }
+    }
+    y += 4;
+  }
+  room(60);
+  doc.moveTo(x, y).lineTo(x + W, y).lineWidth(0.5).strokeColor(LINE).stroke(); y += 8;
+  doc.font("r").fontSize(8).fillColor(MUTE).text(missing.length ? `Still to complete: ${missing.length} item(s). Empty lines can be filled in by hand.` : "All items of this form are complete.", x, y, { width: W });
+  doc.text(`Prepared by Globe Bridge Solutions SHPK on ${new Date().toISOString().slice(0, 10).split("-").reverse().join(".")}. Signature of the applicant: ______________________`, x, doc.y + 10, { width: W });
+  finish(doc, `I-Form · ${k.ref} · ${sh.name}`);
+  await iformOpened(c, sh);
+  return { data: await done, name: `I-Form ${k.ref}.pdf` };
+}
+
 export async function tablePdf(tb: Table, t: T) {
   const { doc, done, x } = await page(tb.title, { landscape: true }), co = await company(), W = doc.page.width - 80;
   doc.font("b").fontSize(15).fillColor(NAVY).text(tb.title, x, 68, { width: W }); doc.font("r").fontSize(9).fillColor(MUTE).text(`${co.name}${tb.sub ? ` · ${tb.sub}` : ""}`, x, doc.y + 2);

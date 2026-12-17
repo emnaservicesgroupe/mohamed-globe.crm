@@ -3,8 +3,8 @@ import { dictFor, translate } from "@/i18n/core";
 import { LINES } from "@/i18n/dict";
 import { collect } from "../scripts/texts";
 
-/** Names, examples, letters and technical words that are not screen texts. */
-const NOT_A_TEXT = /^(Europe\/Tirane|Globe Bridge|Hello,|Please review the candidates we|Private candidate link|Your code for|This is a test e-mail|Test mode$|Happy New|Dear \{|Bonne ann|Bonjour|Cash box (EUR|ALL|TND)|Bank (EUR|ALL|USD|CAD)|English|Français|Shqip|Tirana, Alb|Divided between|Stop receiving these|Ne plus|Mos merr|List-Unsub|Enter$|Tabs$)/;
+/** Names, examples, letters and technical words that are not screen texts. The I-Form PDF answers are English on purpose, like the official form. */
+const NOT_A_TEXT = /^(No visas$|Not needed \(no visas\)$|No children$|Photo\n47 mm|Attached$|Birthdate$|Europe\/Tirane|Globe Bridge|Hello,|Please review the candidates we|Private candidate link|Your code for|This is a test e-mail|Test mode$|Happy New|Dear \{|Bonne ann|Bonjour|Cash box (EUR|ALL|TND)|Bank (EUR|ALL|USD|CAD)|English|Français|Shqip|Tirana, Alb|Divided between|Stop receiving these|Ne plus|Mos merr|List-Unsub|Enter$|Tabs$)/;
 const marks = (v: string) => [...v.matchAll(/\{+\w+\}+/g)].map((m) => m[0]).sort().join();
 
 it("every text on every screen exists in Arabic, French and Albanian", () => {

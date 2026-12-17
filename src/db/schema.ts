@@ -212,6 +212,28 @@ export const candidateProfessions = pgTable("candidate_professions", {
   candidateId: uuid("candidate_id").notNull().references(() => candidates.id),
   professionId: uuid("profession_id").notNull().references(() => professions.id),
 }, (t) => [primaryKey({ columns: [t.candidateId, t.professionId] })]);
+/** The answers of the Albanian I-Form that the candidate profile does not already hold. One row per candidate. */
+export type IFormVisa = { country: string | null; issuedOn: string | null; expiresOn: string | null };
+export type IFormChild = { lastName: string | null; firstName: string | null; birthDate: string | null; gender: "MALE" | "FEMALE" | null };
+export const candidateIForms = pgTable("candidate_iforms", {
+  candidateId: uuid("candidate_id").primaryKey().references(() => candidates.id),
+  previousStays: text("previous_stays"),
+  albaniaEntries: integer("albania_entries"),
+  hadVisas: boolean("had_visas"),
+  visaRefused: boolean("visa_refused"),
+  refusalNote: text("refusal_note"),
+  visas: jsonb("visas").$type<IFormVisa[]>().notNull().default([]),
+  childrenInCare: boolean("children_in_care"),
+  underageChildren: integer("underage_children"),
+  kids: jsonb("kids").$type<IFormChild[]>().notNull().default([]),
+  spouseFirstName: text("spouse_first_name"),
+  spouseLastName: text("spouse_last_name"),
+  spouseBirthDate: date("spouse_birth_date"),
+  spouseBirthPlace: text("spouse_birth_place"),
+  version: integer("version").notNull().default(1),
+  updatedBy: uuid("updated_by").references((): AnyPgColumn => users.id),
+  updatedAt: at("updated_at").notNull().defaultNow(),
+});
 
 /* ---------- files ---------- */
 export const documents = pgTable("documents", {

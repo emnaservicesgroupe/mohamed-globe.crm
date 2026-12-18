@@ -747,6 +747,22 @@ Do you have children in your care?|هل لديك أطفال في رعايتك؟|
 Number of underage children in your care|عدد الأطفال القاصرين في رعايتك|Nombre d'enfants mineurs à votre charge|Numri i fëmijëve të mitur në kujdesin tuaj
 Children's personal information (Surname/Name/Birthdate/Gender)|البيانات الشخصية للأطفال (اللقب/الاسم/تاريخ الميلاد/الجنس)|Informations personnelles des enfants (Nom/Prénom/Date de naissance/Sexe)|Të dhënat personale të fëmijëve (Mbiemri/Emri/Datëlindja/Gjinia)
 Last visa copy|نسخة آخر تأشيرة|Copie du dernier visa|Kopje e vizës së fundit
+MP4, MOV or WebM up to 300 MB.|MP4 أو MOV أو WebM حتى 300 ميغابايت.|MP4, MOV ou WebM jusqu'à 300 Mo.|MP4, MOV ose WebM deri në 300 MB.
+Record the visa|تسجيل التأشيرة|Enregistrer le visa|Regjistro vizën
+Visa file (PDF, JPG or PNG)|ملف التأشيرة (PDF أو JPG أو PNG)|Fichier du visa (PDF, JPG ou PNG)|Skedari i vizës (PDF, JPG ose PNG)
+Visa number|رقم التأشيرة|Numéro du visa|Numri i vizës
+Saving…|جارٍ الحفظ…|Enregistrement…|Po ruhet…
+Save the visa|حفظ التأشيرة|Enregistrer le visa|Ruaj vizën
+The visa is saved. The application moved to “Visa Approved”.|تم حفظ التأشيرة. انتقل الطلب إلى «تمت الموافقة على التأشيرة».|Le visa est enregistré. Le dossier est passé à « Visa approuvé ».|Viza u ruajt. Aplikimi kaloi te “Viza e miratuar”.
+The visa is saved. The application keeps its stage.|تم حفظ التأشيرة. يبقى الطلب في مرحلته.|Le visa est enregistré. Le dossier garde son étape.|Viza u ruajt. Aplikimi e mban fazën e tij.
+Create an application first: the visa belongs to an application.|أنشئ طلباً أولاً: التأشيرة تابعة لطلب.|Créez d'abord un dossier : le visa appartient à un dossier.|Krijoni fillimisht një aplikim: viza i përket një aplikimi.
+When the visa is ready, upload it here with its dates. Saving keeps the file, marks the visa step as approved and moves the application to “Visa Approved”.|عندما تجهز التأشيرة، ارفعها هنا مع تواريخها. الحفظ يحتفظ بالملف ويعلّم خطوة التأشيرة كموافق عليها وينقل الطلب إلى «تمت الموافقة على التأشيرة».|Quand le visa est prêt, ajoutez-le ici avec ses dates. L'enregistrement garde le fichier, marque l'étape visa comme approuvée et passe le dossier à « Visa approuvé ».|Kur viza të jetë gati, ngarkojeni këtu me datat e saj. Ruajtja e mban skedarin, e shënon hapin e vizës si të miratuar dhe e kalon aplikimin te “Viza e miratuar”.
+{n} days left|بقي {n} يوماً|{n} jours restants|{n} ditë të mbetura
+No visa recorded yet.|لم تُسجَّل أي تأشيرة بعد.|Aucun visa enregistré pour l'instant.|Ende asnjë vizë e regjistruar.
+Visa files without an application|ملفات تأشيرة بدون طلب|Fichiers de visa sans dossier|Skedarë vize pa aplikim
+Papers for the visa|أوراق التأشيرة|Papiers pour le visa|Dokumentet për vizën
+Previous visas|التأشيرات السابقة|Visas précédents|Vizat e mëparshme
+This application is closed|هذا الطلب مغلق|Ce dossier est clos|Ky aplikim është mbyllur
 Receipt|إيصال|Reçu|Mandat arkëtimi
 Voucher|سند|Pièce justificative|Mandat
 No payments yet.|لا توجد دفعات بعد.|Aucun paiement pour le moment.|Ende nuk ka pagesa.

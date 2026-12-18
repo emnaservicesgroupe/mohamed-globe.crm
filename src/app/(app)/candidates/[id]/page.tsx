@@ -12,6 +12,7 @@ import { lastRequest } from "@/server/requests";
 import { AskForm } from "@/ui/ask";
 import { iformItems, iformMissing, iformSheet } from "@/server/iform";
 import { IFormEditor } from "@/ui/iform";
+import { VisaForm } from "@/ui/visa";
 import { byCurrency, candidateAccount, paidBy } from "@/server/finance";
 import { mapOptions, options } from "@/server/lists";
 import { contactsOf } from "@/server/mail";
@@ -89,7 +90,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     </li>;
   };
   const activity = tab === "overview" ? await db.select().from(s.auditLogs).where(inArray(s.auditLogs.entityId, [id, ...acc.applications.map((a) => a.id), ...docs.map((d) => d.id)])).orderBy(desc(s.auditLogs.id)).limit(5) : [];
-  const tabs = [["overview", t("Overview")], ["documents", t("Documents"), docs.length], ["iform", t("I-Form")], ["applications", t("Applications"), acc.applications.length], ...(acc.hidden ? [] : [["money", t("Finance")]]), ["messages", t("Messages and tasks"), tasks.length], ["history", t("History")]] as [string, string, number?][];
+  const tabs = [["overview", t("Overview")], ["documents", t("Documents"), docs.length], ["videos", t("Videos"), docs.filter((d) => d.mime.startsWith("video/")).length], ["visa", t("Visa")], ["iform", t("I-Form")], ["applications", t("Applications"), acc.applications.length], ...(acc.hidden ? [] : [["money", t("Finance")]]), ["messages", t("Messages and tasks"), tasks.length], ["history", t("History")]] as [string, string, number?][];
   return (
     <>
       <div className="card mb-4">
@@ -216,6 +217,42 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {can(c, "documents.review") && see && <>{d.status !== "APPROVED" && <Act action={reviewDocAction} data={{ id: d.id, to: "APPROVED" }}>{t("Approve")}</Act>}{d.status === "PENDING" && <Act action={reviewDocAction} data={{ id: d.id, to: "REJECTED" }} reason={t("Reject this file")}>{t("Reject")}</Act>}<Act action={removeDocAction} data={{ id: d.id }} reason={t("Remove this file")} className="btn btn-sm btn-red">{t("Remove")}</Act></>}</div></li>; })}</ul> : <Empty>{t("No files yet.")}</Empty>}
       </Card>}
 
+      {tab === "videos" && (() => {
+        const videos = docs.filter((d) => d.mime.startsWith("video/"));
+        return <Card title={t("Videos")} right={<span className="text-xs text-mute">{t("Employers only see accepted videos.")}</span>}>
+          <div data-testid="videos">
+            {upload && <div className="mb-4 flex flex-wrap gap-4 rounded-md bg-sky p-3">{VIDEO_CATEGORIES.map((cat) => <Upload key={cat} data={{ ownerType: "CANDIDATE", ownerId: id, category: cat }} accept=".mp4,.mov,.webm" label={`${t("Add")}: ${t(DOC_CATEGORIES[cat].label)}`} />)}<p className="hint w-full">{t("MP4, MOV or WebM up to 300 MB.")}</p></div>}
+            {videos.length ? <div className="grid gap-4 md:grid-cols-2">{videos.map((d) => <div key={d.id} className="space-y-2 rounded-md border border-line p-3">
+              {seeDoc(d) ? <video controls preload="metadata" className="aspect-video w-full rounded-lg bg-black" src={`/api/files/${d.id}`} aria-label={t((DOC_CATEGORIES[d.category as DocCategory] ?? DOC_CATEGORIES.OTHER).label)} /> : <div className="flex aspect-video items-center justify-center rounded-lg bg-gray-50 text-mute">{t("Private document")}</div>}
+              <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><div className="font-medium">{t((DOC_CATEGORIES[d.category as DocCategory] ?? DOC_CATEGORIES.OTHER).label)}</div><div className="truncate text-xs text-mute" dir="auto">{d.fileName} · {(d.size / 1048576).toFixed(1)} MB · {time(d.createdAt, l)}</div></div><Status t={t} code={d.status} map={L.DOC_STATUS} /></div>
+              {d.reviewNote && <p className="text-xs text-red-700">{d.reviewNote}</p>}
+              {seeDoc(d) && <div className="flex flex-wrap gap-2"><a className="btn btn-sm" href={`/api/files/${d.id}?download`}>{t("Download")}</a>{review && <>{d.status !== "APPROVED" && <Act action={reviewDocAction} data={{ id: d.id, to: "APPROVED" }}>{t("Approve")}</Act>}{d.status === "PENDING" && <Act action={reviewDocAction} data={{ id: d.id, to: "REJECTED" }} reason={t("Reject this file")}>{t("Reject")}</Act>}<Act action={removeDocAction} data={{ id: d.id }} reason={t("Remove this file")} className="btn btn-sm btn-red">{t("Remove")}</Act></>}</div>}
+            </div>)}</div> : <Empty>{t("No video yet")}</Empty>}
+          </div>
+        </Card>;
+      })()}
+      {tab === "visa" && await (async () => {
+        const ids = acc.applications.map((a) => a.id), procs = ids.length ? await db.select().from(s.procedures).where(and(inArray(s.procedures.applicationId, ids), eq(s.procedures.kind, "VISA"))).orderBy(desc(s.procedures.createdAt)) : [];
+        const open = acc.applications.filter((a) => !["REJECTED", "CANCELLED", "COMPLETED"].includes(a.stage)), mayVisa = upload && can(c, "applications.edit");
+        const visaDocs = docs.filter((d) => d.category === "VISA"), loose = visaDocs.filter((d) => !d.applicationId || !ids.includes(d.applicationId));
+        const fileLine = (d: (typeof docs)[number]) => <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2"><span className="min-w-0"><span className="block truncate text-sm" dir="auto">{d.fileName}</span><span className="text-xs text-mute">{d.uploadedLabel} · {time(d.createdAt, l)}</span></span><span className="flex flex-wrap items-center gap-2"><Status t={t} code={d.status} map={L.DOC_STATUS} />{seeDoc(d) ? <><a className="btn btn-sm" href={`/api/files/${d.id}`} target="_blank" rel="noreferrer">{t("Open")}</a><a className="btn btn-sm" href={`/api/files/${d.id}?download`}>{t("Download")}</a></> : <span className="text-xs text-mute">{t("Private document")}</span>}{review && d.status === "PENDING" && seeDoc(d) && <Act action={reviewDocAction} data={{ id: d.id, to: "APPROVED" }}>{t("Approve")}</Act>}</span></li>;
+        const left = (to: string | null) => { if (!to) return null; const n = Math.round((Date.parse(to) - Date.parse(today())) / 864e5); return n < 0 ? <Badge tone="red">{t("Expired")}</Badge> : n <= 60 ? <Badge tone="amber">{t("{n} days left", { n })}</Badge> : <Badge tone="green">{t("{n} days left", { n })}</Badge>; };
+        return <div className="grid gap-4 lg:grid-cols-3" data-testid="visa">
+          <div className="space-y-4 lg:col-span-2">
+            {!acc.applications.length ? <Card title={t("Visa")}><Empty action={move ? <Link className="btn btn-main" href={`${base}?tab=applications`}>{t("New application")}</Link> : undefined}>{t("Create an application first: the visa belongs to an application.")}</Empty></Card>
+              : mayVisa && open.length ? <Card title={t("Record the visa")}><p className="mb-3 text-sm text-mute">{t("When the visa is ready, upload it here with its dates. Saving keeps the file, marks the visa step as approved and moves the application to “Visa Approved”.")}</p><VisaForm apps={open.map((a) => ({ v: a.id, l: `${a.ref} · ${countryName(a.destination, l)}` }))} today={today()} /></Card> : null}
+            {acc.applications.map((a) => { const p = procs.find((x) => x.applicationId === a.id), mine = visaDocs.filter((d) => d.applicationId === a.id); return <Card key={a.id} title={<span className="inline-flex flex-wrap items-center gap-2">{t("Visa")} · <Country code={a.destination} l={l} /><span className="num text-xs font-normal text-mute">{a.ref}</span></span>} right={<Badge tone={stageTone(a.stage)}>{t(stages.find((x) => x.code === a.stage)?.name ?? a.stage)}</Badge>}>
+              {p ? <dl className="mb-3 grid gap-3 text-sm sm:grid-cols-4"><div><dt className="text-xs text-mute">{t("Status")}</dt><dd><Status t={t} code={p.status} map={L.PROC_STATUS} /></dd></div><div><dt className="text-xs text-mute">{t("Visa number")}</dt><dd className="num font-medium">{p.reference ?? "—"}</dd></div><div><dt className="text-xs text-mute">{t("Date of issue")}</dt><dd>{day(p.happensOn, l)}</dd></div><div><dt className="text-xs text-mute">{t("Expiry date")}</dt><dd className="flex flex-wrap items-center gap-2">{day(p.expiresOn, l)} {left(p.expiresOn)}</dd></div></dl> : <p className="mb-3 text-sm text-mute">{t("No visa recorded yet.")}</p>}
+              {mine.length ? <ul className="space-y-2">{mine.map(fileLine)}</ul> : null}
+            </Card>; })}
+            {loose.length > 0 && <Card title={t("Visa files without an application")}><ul className="space-y-2">{loose.map(fileLine)}</ul></Card>}
+          </div>
+          <div className="space-y-4">
+            <Card title={t("Papers for the visa")}><ul className="space-y-2">{(["WORK_PERMIT", "EMBASSY", "VISA_APPLICATION", "TRAVEL_TICKET"] as DocCategory[]).map((x) => docRow(x))}</ul></Card>
+            <Card title={t("Previous visas")}><ul className="space-y-2">{docRow("OLD_VISA")}</ul><p className="hint mt-2"><Link className="underline" href={`${base}?tab=iform`}>{t("Visas of the past three years")}: {t("I-Form")}</Link></p></Card>
+          </div>
+        </div>;
+      })()}
       {tab === "iform" && await (async () => {
         const sh = await iformSheet(c, id), items = iformItems(sh), gaps = iformMissing(items), total = items.reduce((n, i) => n + i.rows.length, 0), f = sh.f;
         const fromProfile = new Set(["1", "5", "6", "7", "8", "9", "12"]);
